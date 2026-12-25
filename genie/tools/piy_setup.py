@@ -351,7 +351,9 @@ def sops_list():
 
 
 def master_key():
-    if WINDOWS:
+    if os.environ.get("PIY_SOPS_KEY_FILE"):
+        return Path(os.environ["PIY_SOPS_KEY_FILE"])
+    if WINDOWS and not SANDBOX:
         return Path(os.environ.get("APPDATA", HOME)) / "sops" / "age" / "keys.txt"
     return HOME / ".config" / "sops" / "age" / "keys.txt"
 
