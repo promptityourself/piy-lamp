@@ -1,0 +1,8 @@
+{
+  "name": "piy-aladin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "shot": "node shot.mjs"
+  }
+}

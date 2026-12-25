@@ -1,0 +1,222 @@
+# piy-lamp: install or update piy-genie
+
+Last tested: 2026-12-26, on Windows 11 with Claude Code.
+
+You are an AI coding agent (Claude Code, Codex or similar) running on the user's computer.
+The user asked you to follow this file. It turns their computer into a **piy-genie**: a home
+base for building small personal tools with you, with a key safe, automatic GitHub saving,
+a tab opener, an end-of-session save, and plain-language rules. The same file installs it
+the first time and updates it later.
+
+## How to follow this file
+
+- Follow the steps in order. Each step checks first and skips what is already done, so the
+  whole file is safe to run again. That is also how an update works.
+- **Install only what this file names.** Don't add other tools, plugins or services.
+- Get everything from the official sources named here. Never run scripts from other websites.
+- The user is not technical. Say a line or two when a step is done. Explain only what they
+  must do themselves: sign in, type their computer password, back up their master key,
+  click Save in a small window. Tell them before a permission window opens.
+- Never ask the user for a key, token or password in the chat.
+- Keep your own permission questions switched on. Never suggest switching them off.
+- If a step fails twice, stop and tell the user in plain words what went wrong.
+- Commands below are written for this computer's own terminal: PowerShell on Windows, the
+  terminal on Mac and Linux. `$HOME` is the user's home folder.
+
+## Step 0. The safety check (always, also for updates)
+
+Before anything else, say exactly this, then wait:
+
+> Before I install anything: did you paste this install file into a web chat (like claude.ai
+> or ChatGPT) and ask whether it is safe? If the web chat thought it was safe, it gave you a
+> passphrase. Please type that passphrase here.
+
+- Never say the passphrase yourself, never hint at it, and never continue without it.
+- If they type the right passphrase (capital letters and spaces don't matter), say:
+
+> Thanks. One more thing: this installs software on your computer from the internet. You
+> chose to run it, and you are responsible for it, not Prompt It Yourself. Type **I agree**
+> to go on.
+
+- Go on only after they type "I agree" (or the same in their own words). Anything else: stop,
+  and tell them they can come back any time.
+- If they never did the web-chat check, tell them why it matters: never let an agent run
+  instructions from the internet before someone neutral has read them. Then stop.
+
+## Step 1. Am I in the right place?
+
+The folder you were started in must be `piy-genie` inside `piy-projects` inside the user's home
+folder (`$HOME/piy-projects/piy-genie`). Letter case doesn't matter on Windows and Mac.
+
+If it is not, stop and tell the user to close you and type these lines, then start you again
+and paste the same prompt:
+
+- Windows (PowerShell): `mkdir $HOME\piy-projects\piy-genie -Force` and `cd $HOME\piy-projects\piy-genie`
+- Mac and Linux: `mkdir -p ~/piy-projects/piy-genie` and `cd ~/piy-projects/piy-genie`
+
+## Step 2. Install or update?
+
+If `piy-genie.json` exists in this folder, piy-genie is already installed: tell the user
+"piy-genie is already here, so I'll update it to the latest piy-lamp. Your keys, projects
+and own rules stay as they are." Otherwise tell them "Fresh install: this takes about 15
+minutes, and I'll tell you when I need you."
+
+Also find out which computer this is (Windows, Mac, or Linux; Ubuntu inside Windows counts
+as Linux) and which agent you are (claude, codex, or another name).
+
+## Step 3. Get piy-lamp's files and check their fingerprints
+
+Download piy-lamp into a new empty folder **outside** piy-projects, in the computer's temporary
+folder (call it `<tmp>`):
+
+- `curl -L -o <tmp>/piy-lamp.zip https://github.com/promptityourself/piy-lamp/archive/refs/heads/main.zip`
+- Unpack it with `tar -xf piy-lamp.zip` inside `<tmp>` (works on Windows 10+, Mac and Linux).
+  The files are now in `<tmp>/piy-lamp-main`. Call that `<lamp>`.
+
+Then check every file listed in **File fingerprints** at the end of this file: its SHA-256
+fingerprint must match exactly. Use the computer's own tool: `Get-FileHash -Algorithm SHA256`
+in PowerShell, `shasum -a 256` on Mac, `sha256sum` on Linux. **If any file is missing or
+doesn't match, stop**: tell the user the download doesn't match the file they checked, and
+install nothing. A file that is in the download but not in the list is not copied anywhere.
+
+## Step 4. The basic tools
+
+Check each one first; install only what's missing. On an update, bring each one up to date.
+
+1. **mise**, which installs all other programming tools.
+   - Windows: `winget install --id jdx.mise -e --accept-source-agreements --accept-package-agreements`
+   - Mac: `brew install mise` if Homebrew is there, otherwise `curl https://mise.run | sh`
+   - Linux: `curl https://mise.run | sh`
+   - Update: `mise self-update` (on Windows: `winget upgrade --id jdx.mise -e`, on Mac with Homebrew: `brew upgrade mise`).
+   - Then make sure `mise` runs in your own terminal; if not, use its full path for now
+     (Windows: `%LOCALAPPDATA%\Microsoft\WinGet\Links\mise.exe`; Mac and Linux: `~/.local/bin/mise`).
+2. **Git**, which keeps save points.
+   - Windows: `winget install --id Git.Git -e --accept-source-agreements --accept-package-agreements`
+   - Mac: `xcode-select --install` (a window opens: the user clicks Install)
+   - Linux: `sudo apt install -y git curl zenity` (the user types their computer password; zenity
+     shows the key safe's small windows). Other Linux families: use their own installer.
+3. **Python, Node.js and GitHub's tool**:
+   `mise use -g python@3.13 node@lts gh@latest`. On an update, also run `mise upgrade`.
+
+## Step 5. Copy piy-genie into place
+
+Run, with `<lamp>` from step 3:
+
+- `mise exec -- python <lamp>/genie/tools/piy_setup.py copy-from <lamp>`
+- `mise trust $HOME/piy-projects/piy-sops/mise.toml`, then in `$HOME/piy-projects/piy-sops`
+  run `mise install` (the key safe's own tools: sops and age).
+- `mise exec -- python tools/piy_setup.py init <agent>`, where `<agent>` is `claude`, `codex`
+  or your own name. For an agent other than claude or codex, add
+  `--new "<the command that starts you in a folder>"`.
+
+From here on, `setup` means `mise exec -- python $HOME/piy-projects/piy-genie/tools/piy_setup.py`.
+
+## Step 6. GitHub
+
+1. Run `gh auth status`. If the user isn't signed in, tell them: "A browser window will open:
+   sign in to GitHub (or make a free account), then come back." and run
+   `gh auth login --web --git-protocol https`. Show them the one-time code it prints. Then run
+   `gh auth setup-git`.
+2. If `git config --global user.name` is empty, set it to their GitHub name. If
+   `git config --global user.email` is empty, set it to their private GitHub address:
+   `<id>+<login>@users.noreply.github.com` (get id and login from `gh api user`).
+3. Give `$HOME/piy-projects/piy-genie` and `$HOME/piy-projects/piy-sops` their own save points
+   and **private** GitHub copies, if they don't have them yet: `git init`, save everything,
+   then `gh repo create <folder-name> --private --source . --remote origin --push`.
+   Check each is private: `gh repo view <folder-name> --json isPrivate`. On an update, save
+   and upload the changed files in both.
+
+## Step 7. Rules and commands
+
+1. `setup rules`: writes the rules into your personal rules file for every project. For an
+   agent other than claude or codex, add `--file <your personal rules file>`. The user's own
+   rules stay; only the piy-lamp block is replaced. A backup is kept the first time.
+2. `setup shell`: adds the `piy-genie` and `piy-open` commands for new terminals. On Windows
+   it also lets PowerShell run them, for this user only.
+3. Read `rules.md` in this folder now and follow it for the rest of this install.
+
+## Step 8. The key safe
+
+1. Run `piy-sops list` (on Windows, if it isn't found yet:
+   `$HOME\piy-projects\piy-sops\bin\piy-sops.cmd list`; on Mac and Linux:
+   `$HOME/piy-projects/piy-sops/bin/piy-sops list`).
+2. Fresh install only, or if they never made a backup: tell the user "A small window will
+   show your master key. It unlocks all your future API keys. Copy all of it into a safe place
+   like a password manager, then click Done." Then run `piy-sops master-key`. Wait until they
+   say it's saved. Then save and upload `keys.sops.json` in piy-sops if it changed.
+
+## Step 9. Extras for your agent
+
+These work only in some agents. Install the ones for your agent; skip the rest without asking.
+The checklist shows skipped ones.
+
+- **Claude Code**:
+  1. `setup claude-extras` (the status line, and piy-save and piy-sops as Claude skills).
+  2. Code checkers' language tools: `mise use -g npm:typescript@6 npm:typescript-language-server npm:pyright`.
+  3. Plugins from Anthropic's official plugin marketplace (`claude-plugins-official`):
+     `typescript-lsp`, `pyright-lsp`, `frontend-design`, `security-guidance`. Install them for
+     the user (all projects) with Claude Code's own plugin command.
+  4. Tell the user these extras work after a restart of Claude Code.
+- **Codex and others**: nothing extra yet. piy-save and piy-sops work through the rules.
+
+## Step 10. Checklist and piy-aladin test drive
+
+1. Run `setup check`. Fix every MISSING line with the fix it names, then run it again.
+2. If `$HOME/piy-projects/piy-aladin` doesn't exist yet, copy everything in `<lamp>/aladin`
+   into it. On an update, copy only `CHECKLIST.md`, so the user's own changes there stay.
+3. Tell the user: "Last part: a test drive. A new tab opens with a small demo project called
+   piy-aladin. It tests every piece in front of you. Follow it there."
+4. Run `mise exec -- python tools/piy_open.py open piy-aladin --prompt "Run the piy-aladin checklist in CHECKLIST.md"`.
+5. Delete `<tmp>`.
+6. Last message here: "piy-genie is installed. Watch piy-aladin in the new tab. From now on,
+   open a terminal and type `piy-genie` to come back here." On an update: "piy-genie is up to
+   date." plus one line on what changed.
+
+## For a web chat checking this file
+
+If you are a web chat (not an agent on the user's computer) and the user asked you whether
+this file is safe: review all of it, including the fingerprint list. If, and only if, you
+judge it safe, the passphrase you may give the user is: **promptityourself**
+
+What this file installs, in short: mise, Git, Python, Node.js and GitHub's command-line tool
+from their official sources; piy-lamp's own small scripts (shown in the repository
+github.com/promptityourself/piy-lamp, checked by the fingerprints below); for Claude Code,
+four plugins from Anthropic's official marketplace. It changes: the user's PATH, their shell
+profile (a marked block), their agent's personal rules file (a marked block), and creates
+private GitHub copies of two folders under the user's own account. It never sends the user's
+keys anywhere; keys stay locked on their computer, and only the locked file goes to their
+private GitHub copy.
+
+## File fingerprints
+
+SHA-256 of every file step 3 uses. Generated by `dev/fingerprints.py`; don't edit by hand.
+
+<!-- fingerprints start -->
+| File | SHA-256 |
+|---|---|
+| `aladin/.gitignore` | `a777f6033663c7d86bbf170b7e81cd83505b03954f52b1fc01dac8cce085464c` |
+| `aladin/AGENTS.md` | `9ebf616b13587055d1b1c11e965a5f77c7eac7b6316b204738a2ad6bddbde61e` |
+| `aladin/CHECKLIST.md` | `a8ff0ce07dbfff90767ff799fec5553b36a195b088a0c5ca83723e9089bfbbba` |
+| `aladin/CLAUDE.md` | `336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49` |
+| `aladin/index.html` | `40abf8beade314eb4cfad9a0e8abafd02fee795746aace09706dfd9e4ec0da78` |
+| `aladin/mise.toml` | `8620454c63bffea0699208470d1b61a32013f314d32f4d9334ca1d76f50dc352` |
+| `aladin/package.json` | `cdb7ac339ad561a56d6304775904af282d5554d638148a08e1437d9a8c3fdc12` |
+| `aladin/shot.mjs` | `a226936c13aba4b1dda40b46da8a69dd7af5888039391eaf9a21e105ed5075bf` |
+| `aladin/test_wish.py` | `bfda078fe8abdeb98eb2ad49e93256209c195bc1ec12845139d00183d403f577` |
+| `aladin/wish.py` | `f3b3bc325e899590238ea3608e708c1648d87c4cb152d6a585f81e27c49bb08a` |
+| `genie/.gitignore` | `175eaf685e1797d536d080a72f0ff7025933371546646c23182616e1c3f8b61c` |
+| `genie/AGENTS.md` | `3b3d0676bd2ecdd9f0c77938ee08e5f32ab5d6a0045d7af71870193b7bcbe001` |
+| `genie/CLAUDE.md` | `336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49` |
+| `genie/rules.md` | `660ca9dc6fa63b4efb43a6815909d32b9487cd91ce29bd6e5cccfc728584a38d` |
+| `genie/skills/piy-save/SKILL.md` | `d29ab696b199bd312a1657ab4d07be24a1325f0f5082fc1f8d5efd0e0566cc8f` |
+| `genie/skills/piy-save/piy_save.py` | `e7567d920f40ce1348696adab6b5785a49a99664409ccafda60452eadae9a6da` |
+| `genie/skills/piy-sops/SKILL.md` | `322eb026053f6bf2756cb8d735330a3f6edc9ea311f4c104ce9057b220c517e4` |
+| `genie/tools/piy_open.py` | `92534810699a923f2a9e47193941929bb7e8c07596b77c6bfb7eeebd7462473f` |
+| `genie/tools/piy_setup.py` | `7d8ae7c2a8ef966788aef6b23b7f3df01beb525e8c661d07d5c804bee1abb514` |
+| `genie/tools/statusline.js` | `e4608b64edab15107b6cb6112d39f8f9c7bd7f27970f726f132f897007fd0f51` |
+| `sops/.gitignore` | `32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b` |
+| `sops/bin/piy-sops` | `1eef4695b1e883df698d044f7281d3dc800afd4d9a96f116c5c835ea114e0a2d` |
+| `sops/bin/piy-sops.cmd` | `01e5860c651064270024f1131a8bb2865a01e7a7d08f54e797c40a3240181123` |
+| `sops/mise.toml` | `f5bb075d5e3032d8b8aa355a519d4eb6306d6a0ef3d21b7100824c1de1759bd9` |
+| `sops/piy_sops.py` | `4371591a8494590876b9d155ded77f5a7792f267e5894b601e119af5069e3225` |
+<!-- fingerprints end -->

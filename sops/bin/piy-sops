@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Runs piy-sops from any folder (Mac, Linux, Git Bash), with the sops and age versions this project pins.
+here="$(cd "$(dirname "$0")/.." && pwd)"
+exec mise -C "$here" exec -- python "$here/piy_sops.py" "$@"

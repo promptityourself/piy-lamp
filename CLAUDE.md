@@ -1,0 +1,29 @@
+Read TODO.md first.
+
+# piy-lamp: the public piy-genie installer
+
+PUBLIC repo: github.com/promptityourself/piy-lamp. Never put anything personal here: no names,
+emails, keys, paths with a username, or the owner's own projects.
+
+- `INSTALL.md` is what a student's agent follows. Written for any agent (Claude Code, Codex...),
+  any computer (Windows, Mac, Linux). Same file installs and updates. No version numbers.
+- `genie/` goes into the student's `~/piy-projects/piy-genie`, `sops/` into `~/piy-projects/piy-sops`,
+  `aladin/` into `~/piy-projects/piy-aladin` (the test drive).
+- `genie/tools/piy_setup.py` does the mechanical steps; `piy_open.py` opens tabs; `sops/piy_sops.py`
+  is the key safe (popups for typing keys). piy_sops.py and the two skills started as copies of the
+  owner's piy-sops and piy-save projects, made generic.
+- After every change to genie/, sops/ or aladin/: run `mise exec -- python dev/fingerprints.py`, then
+  the tests: `mise exec -- python -m unittest discover -s tests -v`.
+- `.gitattributes` turns off line-ending changes, so fingerprints match GitHub's download.
+- The design page lives in the hub: piy-genie/pages/piy-genie-install-spec.html.
+
+## Decided
+- Name piy-lamp (the student's own hub is piy-genie): no clash, fits piy-aladin (2026-12-26)
+- Public repo under the promptityourself organization (2026-12-26)
+- Guardrail: web-chat check gives passphrase; agent asks it plus "I agree"; its location in INSTALL.md is never told (2026-12-26)
+- No versions: always the latest main; fingerprints tie downloaded files to the reviewed INSTALL.md (2026-12-26)
+- A starter, not a skill: leaves only one rules line on how to update (2026-12-26)
+- Core pieces for every agent; extras (status line, plugins) only where the agent supports them, skipped without asking (2026-12-26)
+- Keys are typed into the computer's own small popup window, terminal only as fallback (2026-12-26)
+
+## Tried, didn't work

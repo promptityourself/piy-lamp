@@ -1,0 +1,397 @@
+"""piy-setup: the fixed, mechanical steps of piy-lamp's install and update.
+
+The agent following INSTALL.md runs these. Every command is safe to run again.
+
+  python piy_setup.py status                     installed already? prints "install" or "update"
+  python piy_setup.py copy-from <piy-lamp-dir>   copy piy-lamp's files into piy-genie and piy-sops
+  python piy_setup.py init <agent> [--new "<cmd>"] [--continue "<cmd>"]
+                                                 remember which agent the user has (claude, codex, ...)
+  python piy_setup.py rules [--file <path>]      write the rules block into the agent's rules file
+  python piy_setup.py shell                      the piy-genie and piy-open commands, and PATH
+  python piy_setup.py claude-extras              status line and skills for Claude Code
+  python piy_setup.py check                      the final checklist (exit code 0 = all core pieces fine)
+
+Never touches the user's keys, projects, or anything outside the piy-lamp blocks.
+Part of piy-lamp. Updated by piy-lamp: don't edit it here.
+"""
+import datetime
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HOME = Path(os.environ.get("PIY_HOME", Path.home()))
+PROJECTS = HOME / "piy-projects"
+HUB = PROJECTS / "piy-genie"
+SOPS = PROJECTS / "piy-sops"
+SETTINGS = HUB / "piy-genie.json"
+START, END = "<!-- piy-lamp rules start -->", "<!-- piy-lamp rules end -->"
+SH_START, SH_END = "# >>> piy-lamp >>>", "# <<< piy-lamp <<<"
+WINDOWS = sys.platform == "win32"
+
+AGENTS = {
+    "claude": {"new": "claude --name {name}", "continue": "claude --continue --name {name}",
+               "rules": HOME / ".claude" / "CLAUDE.md"},
+    "codex": {"new": "codex", "continue": "", "rules": HOME / ".codex" / "AGENTS.md"},
+}
+CLAUDE_PLUGINS = ["typescript-lsp", "pyright-lsp", "frontend-design", "security-guidance"]
+
+
+def say(line=""):
+    print(line, flush=True)
+
+
+def load_settings():
+    try:
+        return json.loads(SETTINGS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def today():
+    return datetime.date.today().strftime("%Y%m%d")
+
+
+def backup(path):
+    """Keep a copy before changing a file that isn't ours."""
+    if path.exists():
+        copy = path.with_name(f"{path.name}.before-piy-lamp-{today()}")
+        if not copy.exists():
+            shutil.copy2(path, copy)
+
+
+def replace_block(text, block, start, end):
+    """Put block between the markers, replacing an old block, or add it at the end."""
+    new = f"{start}\n{block.strip()}\n{end}"
+    pattern = re.compile(re.escape(start) + r".*?" + re.escape(end), re.S)
+    if pattern.search(text):
+        return pattern.sub(lambda _: new, text, count=1)
+    return (text.rstrip() + "\n\n" if text.strip() else "") + new + "\n"
+
+
+def write_block(path, block, start, end):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    old = path.read_text(encoding="utf-8-sig") if path.exists() else ""
+    new = replace_block(old, block, start, end)
+    if new != old:
+        if old and start not in old:
+            backup(path)
+        path.write_text(new, encoding="utf-8")
+        return True
+    return False
+
+
+# ---------- status ----------
+
+def cmd_status():
+    say("update" if SETTINGS.exists() else "install")
+    return 0
+
+
+# ---------- copy-from ----------
+
+def copy_file(src, dst):
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src, dst)
+
+
+def cmd_copy_from(source):
+    src = Path(source).resolve()
+    if not (src / "INSTALL.md").exists() or not (src / "genie").is_dir():
+        say(f"That isn't a piy-lamp folder: {src}")
+        return 1
+    # piy-lamp's own files: always replaced with the newest copy.
+    for folder in ("tools", "skills"):
+        for f in sorted((src / "genie" / folder).rglob("*")):
+            if f.is_file() and "__pycache__" not in f.parts:
+                copy_file(f, HUB / folder / f.relative_to(src / "genie" / folder))
+    copy_file(src / "genie" / "rules.md", HUB / "rules.md")
+    # The hub's own notes: only made when missing, the user may have changed them.
+    for name in ("AGENTS.md", "CLAUDE.md", ".gitignore"):
+        if not (HUB / name).exists():
+            copy_file(src / "genie" / name, HUB / name)
+    # The key safe: the tool is replaced, the locked keys file is never touched.
+    for f in sorted((src / "sops").rglob("*")):
+        if f.is_file() and "__pycache__" not in f.parts:
+            target = SOPS / f.relative_to(src / "sops")
+            if target.name != "keys.sops.json" and not (target.name == ".gitignore" and target.exists()):
+                copy_file(f, target)
+    if not WINDOWS:
+        (SOPS / "bin" / "piy-sops").chmod(0o755)
+    (HUB / "explained").mkdir(exist_ok=True)
+    say(f"Copied piy-lamp's files into {HUB} and {SOPS}.")
+    return 0
+
+
+# ---------- init ----------
+
+def cmd_init(agent, new=None, cont=None):
+    agent = agent.lower()
+    known = AGENTS.get(agent, {})
+    data = load_settings()
+    same = data.get("agent") == agent
+    data["agent"] = agent
+    data["new"] = new or (data.get("new") if same else None) or known.get("new") or agent
+    data["continue"] = cont if cont is not None else (
+        (data.get("continue") if same else None) or known.get("continue", ""))
+    SETTINGS.parent.mkdir(parents=True, exist_ok=True)
+    SETTINGS.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    say(f"piy-genie will start {agent} with: {data['new']}")
+    return 0
+
+
+# ---------- rules ----------
+
+def rules_file(explicit=None):
+    if explicit:
+        return Path(explicit).expanduser()
+    agent = load_settings().get("agent", "")
+    known = AGENTS.get(agent)
+    return known["rules"] if known else None
+
+
+def cmd_rules(explicit=None):
+    target = rules_file(explicit)
+    if not target:
+        say("I don't know where this agent keeps its personal rules. Run again with "
+            "--file <path to the agent's rules file for all projects>.")
+        return 1
+    rules = (HUB / "rules.md").read_text(encoding="utf-8")
+    changed = write_block(target, rules, START, END)
+    say(f"Rules {'written to' if changed else 'already up to date in'} {target}")
+    return 0
+
+
+# ---------- shell ----------
+
+def powershell_profiles():
+    found = []
+    for exe in ("powershell.exe", "pwsh.exe"):
+        if not shutil.which(exe):
+            continue
+        r = subprocess.run([exe, "-NoProfile", "-Command", "$PROFILE.CurrentUserCurrentHost"],
+                           capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip():
+            found.append(Path(r.stdout.strip()))
+    return found or [HOME / "Documents" / "WindowsPowerShell" / "Microsoft.PowerShell_profile.ps1"]
+
+
+def add_to_windows_path(folders):
+    """Adds folders to the user's PATH for good (new terminals and agents find them)."""
+    import ctypes
+    import winreg
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment", 0,
+                        winreg.KEY_READ | winreg.KEY_WRITE) as key:
+        try:
+            current, kind = winreg.QueryValueEx(key, "Path")
+        except OSError:
+            current, kind = "", winreg.REG_EXPAND_SZ
+        parts = [p for p in current.split(";") if p]
+        lowered = {os.path.expandvars(p).rstrip("\\").lower() for p in parts}
+        added = [f for f in folders if os.path.expandvars(f).rstrip("\\").lower() not in lowered]
+        if added:
+            winreg.SetValueEx(key, "Path", 0, winreg.REG_EXPAND_SZ if kind != winreg.REG_SZ else kind,
+                              ";".join(added + parts))
+            ctypes.windll.user32.SendMessageTimeoutW(0xFFFF, 0x1A, 0, "Environment", 2, 5000, None)
+    return added
+
+
+PS_BLOCK = r"""
+# piy-genie: reopen your home base with your agent. piy-open: open a project in a new tab.
+function piy-genie { Set-Location -LiteralPath "$HOME\piy-projects\piy-genie"; python "$HOME\piy-projects\piy-genie\tools\piy_open.py" start piy-genie }
+function piy-open { python "$HOME\piy-projects\piy-genie\tools\piy_open.py" open @args }
+"""
+
+SH_BLOCK = """
+# piy-genie: reopen your home base with your agent. piy-open: open a project in a new tab.
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$HOME/piy-projects/piy-sops/bin:$PATH"
+piy-genie() { cd "$HOME/piy-projects/piy-genie" && python "$HOME/piy-projects/piy-genie/tools/piy_open.py" start piy-genie; }
+piy-open() { python "$HOME/piy-projects/piy-genie/tools/piy_open.py" open "$@"; }
+"""
+
+
+def shell_files():
+    if WINDOWS:
+        return powershell_profiles()
+    if sys.platform == "darwin":
+        return [HOME / ".zshrc", HOME / ".zprofile"]
+    files = [HOME / ".bashrc", HOME / ".profile"]
+    if (HOME / ".zshrc").exists():
+        files.append(HOME / ".zshrc")
+    return files
+
+
+def cmd_shell():
+    if WINDOWS:
+        added = add_to_windows_path([r"%LOCALAPPDATA%\mise\shims", r"%USERPROFILE%\piy-projects\piy-sops\bin"])
+        if added:
+            say("Added to PATH: " + ", ".join(added))
+        # Windows blocks profile scripts until this is set (for this user only, no admin needed).
+        subprocess.run(["powershell.exe", "-NoProfile", "-Command",
+                        "if ((Get-ExecutionPolicy -Scope CurrentUser) -in 'Undefined','Restricted') "
+                        "{ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force }"])
+    block = PS_BLOCK if WINDOWS else SH_BLOCK
+    for f in shell_files():
+        changed = write_block(f, block, SH_START, SH_END)
+        say(f"{'Wrote' if changed else 'Already up to date:'} {f}")
+    say("New terminals know piy-genie and piy-open. Close this terminal and open a new one to use them.")
+    return 0
+
+
+# ---------- claude extras ----------
+
+def cmd_claude_extras():
+    claude = HOME / ".claude"
+    for skill in ("piy-save", "piy-sops"):
+        for f in (HUB / "skills" / skill).iterdir():
+            if f.is_file():
+                copy_file(f, claude / "skills" / skill / f.name)
+    settings_file = claude / "settings.json"
+    try:
+        data = json.loads(settings_file.read_text(encoding="utf-8")) if settings_file.exists() else {}
+    except ValueError:
+        say(f"{settings_file} isn't readable, so the status line was not set.")
+        return 1
+    ours = f'node "{(HUB / "tools" / "statusline.js").as_posix()}"'
+    current = (data.get("statusLine") or {}).get("command", "")
+    if current and "statusline.js" not in current:
+        say("Status line: you already have your own, so it was kept.")
+    elif current != ours:
+        backup(settings_file)
+        data["statusLine"] = {"type": "command", "command": ours, "padding": 0}
+        settings_file.parent.mkdir(parents=True, exist_ok=True)
+        settings_file.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        say("Status line set.")
+    say("Skills copied into Claude Code.")
+    return 0
+
+
+# ---------- check ----------
+
+def run(cmd, cwd=None, timeout=60):
+    try:
+        exe = shutil.which(cmd[0])
+        if not exe:
+            return None
+        return subprocess.run([exe, *cmd[1:]], cwd=cwd, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def ok(r):
+    return r is not None and r.returncode == 0
+
+
+def has_remote(folder):
+    return ok(run(["git", "-C", str(folder), "remote", "get-url", "origin"]))
+
+
+def mise_has(tool):
+    return ok(run(["mise", "which", tool]))
+
+
+def sops_list():
+    launcher = SOPS / "bin" / ("piy-sops.cmd" if WINDOWS else "piy-sops")
+    if not launcher.exists():
+        return False
+    try:
+        r = subprocess.run([str(launcher), "list"], capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return r.returncode == 0
+
+
+def master_key():
+    if WINDOWS:
+        return Path(os.environ.get("APPDATA", HOME)) / "sops" / "age" / "keys.txt"
+    return HOME / ".config" / "sops" / "age" / "keys.txt"
+
+
+def cmd_check():
+    s = load_settings()
+    agent = s.get("agent", "")
+    rules = rules_file()
+    core = [
+        ("Home base (piy-genie)", SETTINGS.exists(), "run piy-lamp's install again"),
+        ("Tool installer (mise)", ok(run(["mise", "--version"])), "install mise again (INSTALL.md step 4)"),
+        ("Python", mise_has("python"), "mise use -g python@3.13"),
+        ("Node.js", mise_has("node"), "mise use -g node@lts"),
+        ("Git", ok(run(["git", "--version"])), "install Git (INSTALL.md step 4)"),
+        ("GitHub sign-in", ok(run(["gh", "auth", "status"])), "gh auth login --web"),
+        ("piy-genie saved to GitHub", has_remote(HUB), "make its private GitHub copy (INSTALL.md step 6)"),
+        ("Key safe (piy-sops)", sops_list(), "copy piy-lamp's files again, then piy-sops list"),
+        ("Master key", master_key().exists(), "piy-sops master-key makes and shows it"),
+        ("Key safe saved to GitHub", has_remote(SOPS), "make piy-sops's private GitHub copy (INSTALL.md step 6)"),
+        ("End-of-session save (piy-save)", (HUB / "skills" / "piy-save" / "SKILL.md").exists(), "copy piy-lamp's files again"),
+        ("Tab opener (piy-open)", (HUB / "tools" / "piy_open.py").exists(), "copy piy-lamp's files again"),
+        ("Rules", bool(rules and rules.exists() and START in rules.read_text(encoding="utf-8-sig")), "python piy_setup.py rules"),
+        ("piy-genie command", any(f.exists() and SH_START in f.read_text(encoding="utf-8-sig") for f in shell_files()), "python piy_setup.py shell"),
+    ]
+    extras = []
+    claude = HOME / ".claude"
+    if agent == "claude":
+        try:
+            cs = json.loads((claude / "settings.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            cs = {}
+        enabled = " ".join(k for k, v in (cs.get("enabledPlugins") or {}).items() if v)
+        extras += [
+            ("Status line", bool((cs.get("statusLine") or {}).get("command")), "python piy_setup.py claude-extras"),
+            ("Skills in Claude Code", (claude / "skills" / "piy-save" / "SKILL.md").exists(), "python piy_setup.py claude-extras"),
+            ("Code checkers", "typescript-lsp" in enabled and "pyright-lsp" in enabled
+             and mise_has("typescript-language-server") and mise_has("pyright"), "INSTALL.md step 9"),
+            ("Design helper", "frontend-design" in enabled, "INSTALL.md step 9"),
+            ("Security check", "security-guidance" in enabled, "INSTALL.md step 9"),
+        ]
+    aladin = PROJECTS / "piy-aladin"
+    say("piy-genie checklist\n")
+    for name, good, fix in core + extras:
+        say(f"  {'OK     ' if good else 'MISSING'}  {name}" + ("" if good else f"  ->  fix: {fix}"))
+    if agent != "claude":
+        for name in ("Status line", "Code checkers", "Design helper", "Security check"):
+            say(f"  SKIPPED  {name}  (not available in {agent or 'this agent'} yet)")
+    say(f"  {'OK     ' if has_remote(aladin) else 'NOT YET'}  piy-aladin test drive"
+        + ("" if has_remote(aladin) else "  (step 10)"))
+    missing = [n for n, good, _ in core + extras if not good]
+    say("\nAll pieces work." if not missing else f"\n{len(missing)} to fix: " + ", ".join(missing))
+    return 0 if not missing else 1
+
+
+# ---------- entry point ----------
+
+def option(argv, name):
+    if name in argv:
+        i = argv.index(name)
+        value = argv[i + 1] if i + 1 < len(argv) else ""
+        del argv[i:i + 2]
+        return value
+    return None
+
+
+def main(argv):
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
+    argv = list(argv)
+    new, cont, file_ = option(argv, "--new"), option(argv, "--continue"), option(argv, "--file")
+    jobs = {
+        ("status", 1): lambda: cmd_status(),
+        ("copy-from", 2): lambda: cmd_copy_from(argv[1]),
+        ("init", 2): lambda: cmd_init(argv[1], new, cont),
+        ("rules", 1): lambda: cmd_rules(file_),
+        ("shell", 1): lambda: cmd_shell(),
+        ("claude-extras", 1): lambda: cmd_claude_extras(),
+        ("check", 1): lambda: cmd_check(),
+    }
+    job = jobs.get((argv[0] if argv else "", len(argv)))
+    if not job:
+        say(__doc__ or "")
+        return 0 if not argv or argv[0] in ("help", "-h", "--help") else 2
+    return job()
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
