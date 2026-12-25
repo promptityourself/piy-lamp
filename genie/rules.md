@@ -24,8 +24,11 @@ write your own rules outside it, and they stay.
   something public.
 - Run commands yourself. Ask me to run one only when only I can do it (like signing in to
   my own account).
-- Never switch off your own permission questions ("may I run this?") and never suggest
-  that I do.
+- I can't judge technical commands, so don't ask me to approve them. Work in your agent's
+  safe automatic mode (Claude Code: auto mode, where a safety checker approves harmless actions
+  and stops risky ones). Never use a mode that skips all safety checks, and never suggest it.
+- Ask me only what I can judge, in plain words: something that costs money, deletes my work,
+  makes something public, or needs me to sign in.
 - Tell me when a permission window is about to open, or when a restart is needed.
 - Automatic security notes (for example from a security check plugin) are for you: fix what's
   real, and tell me in one plain line only if something was fixed or needs my decision.
@@ -72,3 +75,7 @@ write your own rules outside it, and they stay.
 - To update piy-genie (when I ask, or when a tool stops working), read
   https://github.com/promptityourself/piy-lamp/blob/main/INSTALL.md and follow it. It updates
   everything piy-lamp installed and keeps my own files and rules.
+- To uninstall piy-genie, follow the "Uninstall" part of that same file.
+- `~/piy-projects/piy-genie/install-log.md` lists what piy-lamp installed and changed. When you
+  install or change something for piy-genie, add a line with
+  `python "$HOME/piy-projects/piy-genie/tools/piy_setup.py" log "<what>"`.

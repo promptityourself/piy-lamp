@@ -31,7 +31,11 @@ the first time and updates it later.
   must do themselves: sign in, type their computer password, back up their master key,
   click Save in a small window. Tell them before a permission window opens.
 - Never ask the user for a key, token or password in the chat.
-- Keep your own permission questions switched on. Never suggest switching them off.
+- The user can't judge technical commands, so don't ask them to approve any. Ask only what they
+  can judge, in plain words: money, deleting their work, making something public, signing in.
+  If your agent keeps asking for approvals during the install, tell the user once, in plain
+  words, that clicking "yes" is fine for this install. Never switch to a mode that skips all
+  safety checks.
 - If a step fails twice, stop and tell the user in plain words what went wrong.
 - Commands below are written for this computer's own terminal: PowerShell on Windows, the
   terminal on Mac and Linux. `$HOME` is the user's home folder.
@@ -75,7 +79,10 @@ and own rules stay as they are." Otherwise tell them "Fresh install: this takes 
 minutes, and I'll tell you when I need you."
 
 Also find out which computer this is (Windows, Mac, or Linux; Ubuntu inside Windows counts
-as Linux) and which agent you are (claude, codex, or another name).
+as Linux) and which agent you are (claude, codex, gemini, or another name).
+
+If the user asked to **uninstall** piy-genie, skip to **Uninstall** at the end of this file
+(still after step 0).
 
 ## Step 3. Get piy-lamp's files and check their fingerprints
 
@@ -91,6 +98,11 @@ fingerprint must match exactly. Use the computer's own tool: `Get-FileHash -Algo
 in PowerShell, `shasum -a 256` on Mac, `sha256sum` on Linux. **If any file is missing or
 doesn't match, stop**: tell the user the download doesn't match the file they checked, and
 install nothing. A file that is in the download but not in the list is not copied anywhere.
+
+**Then show the plan.** Run `python <lamp>/genie/tools/piy_setup.py plan <agent>` (with
+`mise exec --` in front if Python isn't installed yet; if there's no Python at all, tell the
+user the same points in your own words). Show the user its lines, and ask: "Shall I go ahead?"
+Go on only after a yes.
 
 ## Step 4. The basic tools
 
@@ -123,11 +135,16 @@ Run, with `<lamp>` from step 3:
 - `mise exec -- python <lamp>/genie/tools/piy_setup.py copy-from <lamp>`
 - `mise trust $HOME/piy-projects/piy-sops/mise.toml`, then in `$HOME/piy-projects/piy-sops`
   run `mise install` (the key safe's own tools: sops and age).
-- `mise exec -- python tools/piy_setup.py init <agent>`, where `<agent>` is `claude`, `codex`
-  or your own name. For an agent other than claude or codex, add
+- `mise exec -- python tools/piy_setup.py init <agent>`, where `<agent>` is `claude`, `codex`,
+  `gemini` or your own name. For another agent, add
   `--new "<the command that starts you in a folder>"`.
 
 From here on, `setup` means `mise exec -- python $HOME/piy-projects/piy-genie/tools/piy_setup.py`.
+
+**Install log.** piy-lamp's own commands write what they change into `install-log.md` in
+piy-genie. Everything you install or change yourself (each tool in step 4, the GitHub copies,
+the plugins), add with `setup log "<what, and how>"`, for example
+`setup log "Installed Git with winget"`. Add the step 4 tools now.
 
 ## Step 6. GitHub
 
@@ -147,7 +164,7 @@ under the user's own account.
 ## Step 7. Rules and commands
 
 1. `setup rules`: writes the rules into your personal rules file for every project. For an
-   agent other than claude or codex, add `--file <your personal rules file>`. The user's own
+   agent other than claude, codex or gemini, add `--file <your personal rules file>`. The user's own
    rules stay; only the piy-lamp block is replaced. A backup is kept the first time.
 2. `setup shell`: adds the `piy-genie` and `piy-open` commands for new terminals. On Windows
    it also lets PowerShell run them, for this user only.
@@ -169,7 +186,9 @@ These work only in some agents. Install the ones for your agent; skip the rest w
 The checklist shows skipped ones.
 
 - **Claude Code**:
-  1. `setup claude-extras` (the status line, and piy-save and piy-sops as Claude skills).
+  1. `setup claude-extras`: the status line, piy-save and piy-sops as Claude skills, and
+     **auto mode** (a safety checker approves harmless actions and stops risky ones, so the user
+     isn't asked about commands they can't judge).
   2. Code checkers' language tools, through mise for all projects. Today's names:
      `npm:typescript@6` (TypeScript stays on version 6), `npm:typescript-language-server`,
      `npm:pyright`.
@@ -179,7 +198,10 @@ The checklist shows skipped ones.
   4. Never use another marketplace or another package. If one of these names no longer exists,
      skip that extra and tell the user in one line; don't pick a replacement yourself.
      Tell the user the extras work after a restart of Claude Code.
-- **Codex and others**: nothing extra yet. piy-save and piy-sops work through the rules.
+- **Codex**: keep its default automatic mode (it works inside the project folder and asks before
+  going outside it). Never switch it to full access. Nothing else extra yet.
+- **Others**: use your safest automatic mode, if you have one. piy-save and piy-sops work
+  through the rules.
 
 ## Step 10. Checklist and piy-aladin test drive
 
@@ -193,6 +215,20 @@ The checklist shows skipped ones.
 6. Last message here: "piy-genie is installed. Watch piy-aladin in the new tab. From now on,
    open a terminal and type `piy-genie` to come back here." On an update: "piy-genie is up to
    date." plus one line on what changed.
+
+## Uninstall
+
+Only when the user asked for it, after step 0.
+
+1. Tell the user what will be taken out and what stays, and ask "Shall I go ahead?":
+   - Taken out: piy-genie's rules block, the piy-genie and piy-open commands, piy-lamp's PATH
+     entries, the Claude skills and status line.
+   - Kept: all their projects (including the key safe and its keys), the private GitHub copies,
+     the master key, and the tools mise installed. Remind them to keep their master key backup
+     if they ever want their keys back.
+2. Run `python $HOME/piy-projects/piy-genie/tools/piy_setup.py uninstall` and show its lines.
+3. If they also want the tools or plugins gone, read `install-log.md` in piy-genie: it says how
+   each one was installed. Remove each the same way, one by one, with their OK.
 
 ## Known gotchas
 
@@ -239,7 +275,9 @@ each from its official source following that tool's current official instruction
 looks those up rather than this file fixing commands that may go out of date); piy-lamp's own small scripts (shown in the repository
 github.com/promptityourself/piy-lamp, checked by the fingerprints below); for Claude Code,
 code-checker, design and security plugins from Anthropic's official marketplace. It changes: the user's PATH, their shell
-profile (a marked block), their agent's personal rules file (a marked block), and creates
+profile (a marked block), their agent's personal rules file (a marked block), Claude Code's
+settings (status line, and auto mode: a built-in safety checker decides on harmless actions
+instead of asking the user), and creates
 private GitHub copies of two folders under the user's own account. It never sends the user's
 keys anywhere; keys stay locked on their computer, and only the locked file goes to their
 private GitHub copy.
@@ -264,12 +302,12 @@ SHA-256 of every file step 3 uses. Generated by `dev/fingerprints.py`; don't edi
 | `genie/.gitignore` | `175eaf685e1797d536d080a72f0ff7025933371546646c23182616e1c3f8b61c` |
 | `genie/AGENTS.md` | `3b3d0676bd2ecdd9f0c77938ee08e5f32ab5d6a0045d7af71870193b7bcbe001` |
 | `genie/CLAUDE.md` | `336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49` |
-| `genie/rules.md` | `2c4b015c197ec9fff33c429242a6191f78503dd073e55ba315720aa5fec6df82` |
+| `genie/rules.md` | `f997695982fea1d7992bc643e3698891371472c15756ca562b10a8017c886ee7` |
 | `genie/skills/piy-save/SKILL.md` | `d29ab696b199bd312a1657ab4d07be24a1325f0f5082fc1f8d5efd0e0566cc8f` |
 | `genie/skills/piy-save/piy_save.py` | `e7567d920f40ce1348696adab6b5785a49a99664409ccafda60452eadae9a6da` |
 | `genie/skills/piy-sops/SKILL.md` | `322eb026053f6bf2756cb8d735330a3f6edc9ea311f4c104ce9057b220c517e4` |
 | `genie/tools/piy_open.py` | `92534810699a923f2a9e47193941929bb7e8c07596b77c6bfb7eeebd7462473f` |
-| `genie/tools/piy_setup.py` | `7d8ae7c2a8ef966788aef6b23b7f3df01beb525e8c661d07d5c804bee1abb514` |
+| `genie/tools/piy_setup.py` | `f74883d89f1f59d227bad1fe63da19ad091f3f56e357dcfc2af272b55a51a0ee` |
 | `genie/tools/statusline.js` | `e4608b64edab15107b6cb6112d39f8f9c7bd7f27970f726f132f897007fd0f51` |
 | `sops/.gitignore` | `32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b` |
 | `sops/bin/piy-sops` | `1eef4695b1e883df698d044f7281d3dc800afd4d9a96f116c5c835ea114e0a2d` |

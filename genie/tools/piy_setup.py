@@ -3,6 +3,7 @@
 The agent following INSTALL.md runs these. Every command is safe to run again.
 
   python piy_setup.py status                     installed already? prints "install" or "update"
+  python piy_setup.py plan                       what the install will add or change, in plain words
   python piy_setup.py copy-from <piy-lamp-dir>   copy piy-lamp's files into piy-genie and piy-sops
   python piy_setup.py init <agent> [--new "<cmd>"] [--continue "<cmd>"]
                                                  remember which agent the user has (claude, codex, ...)
@@ -10,8 +11,13 @@ The agent following INSTALL.md runs these. Every command is safe to run again.
   python piy_setup.py shell                      the piy-genie and piy-open commands, and PATH
   python piy_setup.py claude-extras              status line and skills for Claude Code
   python piy_setup.py check                      the final checklist (exit code 0 = all core pieces fine)
+  python piy_setup.py log "<what was done>"      add a line to piy-genie's install log
+  python piy_setup.py uninstall                  take out what piy-lamp added (keeps projects and keys)
 
 Never touches the user's keys, projects, or anything outside the piy-lamp blocks.
+Every change is written to ~/piy-projects/piy-genie/install-log.md.
+PIY_HOME (tests and rehearsals) moves everything into another folder and leaves the
+computer's own settings (PATH, PowerShell) alone.
 Part of piy-lamp. Updated by piy-lamp: don't edit it here.
 """
 import datetime
@@ -24,10 +30,12 @@ import sys
 from pathlib import Path
 
 HOME = Path(os.environ.get("PIY_HOME", Path.home()))
+SANDBOX = bool(os.environ.get("PIY_HOME"))
 PROJECTS = HOME / "piy-projects"
 HUB = PROJECTS / "piy-genie"
 SOPS = PROJECTS / "piy-sops"
 SETTINGS = HUB / "piy-genie.json"
+LOG = HUB / "install-log.md"
 START, END = "<!-- piy-lamp rules start -->", "<!-- piy-lamp rules end -->"
 SH_START, SH_END = "# >>> piy-lamp >>>", "# <<< piy-lamp <<<"
 WINDOWS = sys.platform == "win32"
@@ -36,12 +44,23 @@ AGENTS = {
     "claude": {"new": "claude --name {name}", "continue": "claude --continue --name {name}",
                "rules": HOME / ".claude" / "CLAUDE.md"},
     "codex": {"new": "codex", "continue": "", "rules": HOME / ".codex" / "AGENTS.md"},
+    "gemini": {"new": "gemini", "continue": "", "rules": HOME / ".gemini" / "GEMINI.md"},
 }
 CLAUDE_PLUGINS = ["typescript-lsp", "pyright-lsp", "frontend-design", "security-guidance"]
 
 
 def say(line=""):
     print(line, flush=True)
+
+
+def log(line):
+    LOG.parent.mkdir(parents=True, exist_ok=True)
+    if not LOG.exists():
+        LOG.write_text("# piy-genie install log\n\nWhat piy-lamp installed and changed on this computer.\n\n",
+                       encoding="utf-8")
+    stamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    with LOG.open("a", encoding="utf-8") as f:
+        f.write(f"- {stamp}: {line}\n")
 
 
 def load_settings():
@@ -80,6 +99,7 @@ def write_block(path, block, start, end):
         if old and start not in old:
             backup(path)
         path.write_text(new, encoding="utf-8")
+        log(f"Wrote the piy-lamp block in {path}")
         return True
     return False
 
@@ -122,6 +142,7 @@ def cmd_copy_from(source):
     if not WINDOWS:
         (SOPS / "bin" / "piy-sops").chmod(0o755)
     (HUB / "explained").mkdir(exist_ok=True)
+    log(f"Copied piy-lamp's files into {HUB} and {SOPS}")
     say(f"Copied piy-lamp's files into {HUB} and {SOPS}.")
     return 0
 
@@ -139,6 +160,7 @@ def cmd_init(agent, new=None, cont=None):
         (data.get("continue") if same else None) or known.get("continue", ""))
     SETTINGS.parent.mkdir(parents=True, exist_ok=True)
     SETTINGS.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    log(f"Agent: {agent} (starts with: {data['new']})")
     say(f"piy-genie will start {agent} with: {data['new']}")
     return 0
 
@@ -148,9 +170,11 @@ def cmd_init(agent, new=None, cont=None):
 def rules_file(explicit=None):
     if explicit:
         return Path(explicit).expanduser()
-    agent = load_settings().get("agent", "")
-    known = AGENTS.get(agent)
-    return known["rules"] if known else None
+    data = load_settings()
+    known = AGENTS.get(data.get("agent", ""))
+    if known:
+        return known["rules"]
+    return Path(data["rules_file"]) if data.get("rules_file") else None
 
 
 def cmd_rules(explicit=None):
@@ -160,6 +184,10 @@ def cmd_rules(explicit=None):
             "--file <path to the agent's rules file for all projects>.")
         return 1
     rules = (HUB / "rules.md").read_text(encoding="utf-8")
+    if explicit:
+        data = load_settings()
+        data["rules_file"] = str(target)
+        SETTINGS.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     changed = write_block(target, rules, START, END)
     say(f"Rules {'written to' if changed else 'already up to date in'} {target}")
     return 0
@@ -168,6 +196,8 @@ def cmd_rules(explicit=None):
 # ---------- shell ----------
 
 def powershell_profiles():
+    if SANDBOX:
+        return [HOME / "Documents" / "WindowsPowerShell" / "Microsoft.PowerShell_profile.ps1"]
     found = []
     for exe in ("powershell.exe", "pwsh.exe"):
         if not shutil.which(exe):
@@ -199,6 +229,8 @@ def add_to_windows_path(folders):
     return added
 
 
+PATH_FOLDERS = [r"%LOCALAPPDATA%\mise\shims", r"%USERPROFILE%\piy-projects\piy-sops\bin"]
+
 PS_BLOCK = r"""
 # piy-genie: reopen your home base with your agent. piy-open: open a project in a new tab.
 function piy-genie { Set-Location -LiteralPath "$HOME\piy-projects\piy-genie"; python "$HOME\piy-projects\piy-genie\tools\piy_open.py" start piy-genie }
@@ -225,9 +257,10 @@ def shell_files():
 
 
 def cmd_shell():
-    if WINDOWS:
-        added = add_to_windows_path([r"%LOCALAPPDATA%\mise\shims", r"%USERPROFILE%\piy-projects\piy-sops\bin"])
+    if WINDOWS and not SANDBOX:
+        added = add_to_windows_path(PATH_FOLDERS)
         if added:
+            log("Added to PATH: " + ", ".join(added))
             say("Added to PATH: " + ", ".join(added))
         # Windows blocks profile scripts until this is set (for this user only, no admin needed).
         subprocess.run(["powershell.exe", "-NoProfile", "-Command",
@@ -255,16 +288,28 @@ def cmd_claude_extras():
     except ValueError:
         say(f"{settings_file} isn't readable, so the status line was not set.")
         return 1
+    changed = []
     ours = f'node "{(HUB / "tools" / "statusline.js").as_posix()}"'
     current = (data.get("statusLine") or {}).get("command", "")
     if current and "statusline.js" not in current:
         say("Status line: you already have your own, so it was kept.")
     elif current != ours:
-        backup(settings_file)
         data["statusLine"] = {"type": "command", "command": ours, "padding": 0}
+        changed.append("status line")
+    perms = data.setdefault("permissions", {})
+    mode = perms.get("defaultMode")
+    if mode == "bypassPermissions":
+        say("Your Claude Code skips all safety checks (bypassPermissions). piy-lamp switches it to auto.")
+    if mode != "auto":
+        perms["defaultMode"] = "auto"
+        changed.append(f"auto mode (was {mode or 'not set'})")
+    if changed:
+        backup(settings_file)
         settings_file.parent.mkdir(parents=True, exist_ok=True)
         settings_file.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-        say("Status line set.")
+        log(f"Claude Code settings: {', '.join(changed)}")
+        say("Set in Claude Code: " + ", ".join(changed) + ".")
+    log("Copied piy-save and piy-sops into Claude Code's skills")
     say("Skills copied into Claude Code.")
     return 0
 
@@ -341,6 +386,7 @@ def cmd_check():
         enabled = " ".join(k for k, v in (cs.get("enabledPlugins") or {}).items() if v)
         extras += [
             ("Status line", bool((cs.get("statusLine") or {}).get("command")), "python piy_setup.py claude-extras"),
+            ("Auto mode (safety checker)", (cs.get("permissions") or {}).get("defaultMode") == "auto", "python piy_setup.py claude-extras"),
             ("Skills in Claude Code", (claude / "skills" / "piy-save" / "SKILL.md").exists(), "python piy_setup.py claude-extras"),
             ("Code checkers", "typescript-lsp" in enabled and "pyright-lsp" in enabled
              and mise_has("typescript-language-server") and mise_has("pyright"), "INSTALL.md step 9"),
@@ -352,13 +398,129 @@ def cmd_check():
     for name, good, fix in core + extras:
         say(f"  {'OK     ' if good else 'MISSING'}  {name}" + ("" if good else f"  ->  fix: {fix}"))
     if agent != "claude":
-        for name in ("Status line", "Code checkers", "Design helper", "Security check"):
+        for name in ("Status line", "Auto mode (safety checker)", "Code checkers", "Design helper", "Security check"):
             say(f"  SKIPPED  {name}  (not available in {agent or 'this agent'} yet)")
     say(f"  {'OK     ' if has_remote(aladin) else 'NOT YET'}  piy-aladin test drive"
         + ("" if has_remote(aladin) else "  (step 10)"))
     missing = [n for n, good, _ in core + extras if not good]
     say("\nAll pieces work." if not missing else f"\n{len(missing)} to fix: " + ", ".join(missing))
     return 0 if not missing else 1
+
+
+# ---------- plan ----------
+
+def cmd_plan(agent=None):
+    agent = (agent or load_settings().get("agent") or "").lower()
+    tools = [("mise", ["mise", "--version"]), ("Git", ["git", "--version"]), ("GitHub's tool (gh)", ["gh", "--version"])]
+    missing = [name for name, cmd in tools if not ok(run(cmd))]
+    known = AGENTS.get(agent)
+    fresh = not SETTINGS.exists()
+    say("Fresh install. This is what I'll do on your computer:" if fresh
+        else "Update. This is what I'll check and bring up to date:")
+    say(f"- Install: {', '.join(missing + ['Python', 'Node.js'])}" if missing
+        else "- Bring up to date: mise, Git, GitHub's tool, Python, Node.js")
+    say(f"- Create or update {HUB} (your home base) and {SOPS} (your key safe)")
+    say(f"- Write piy-genie's rules into {known['rules'] if known else 'your agent’s personal rules file'} "
+        "(only inside a marked block; your own rules stay, and a backup is kept)")
+    say("- Add the piy-genie and piy-open commands to your terminal"
+        + (" and two folders to your PATH" if WINDOWS else ""))
+    if fresh or not has_remote(HUB):
+        say("- Sign in to GitHub in your browser, and make private GitHub copies of piy-genie and piy-sops")
+    if fresh or not master_key().exists():
+        say("- Make your master key and show it once in a small window, so you can back it up")
+    if agent == "claude":
+        say("- Claude Code: status line, auto mode (a safety checker approves harmless actions and "
+            "stops risky ones), code checkers, design helper, security check")
+    say("- Test everything with a small demo project, piy-aladin, in a new tab")
+    say("Nothing is sent anywhere except your private GitHub copies. Every change goes into "
+        f"{LOG.name} in your home base.")
+    return 0
+
+
+def cmd_log(line):
+    log(line)
+    say("Noted in the install log.")
+    return 0
+
+
+# ---------- uninstall ----------
+
+def remove_block(path, start, end):
+    if not path.exists():
+        return False
+    text = path.read_text(encoding="utf-8-sig")
+    new = re.sub(r"\n*" + re.escape(start) + r".*?" + re.escape(end) + r"\n?", "\n", text, flags=re.S)
+    if new == text:
+        return False
+    path.write_text(new.strip() + "\n" if new.strip() else "", encoding="utf-8")
+    return True
+
+
+def remove_from_windows_path(folders):
+    import ctypes
+    import winreg
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment", 0,
+                        winreg.KEY_READ | winreg.KEY_WRITE) as key:
+        try:
+            current, kind = winreg.QueryValueEx(key, "Path")
+        except OSError:
+            return []
+        drop = {f.lower() for f in folders}
+        parts = [p for p in current.split(";") if p]
+        kept = [p for p in parts if p.lower() not in drop]
+        if len(kept) != len(parts):
+            winreg.SetValueEx(key, "Path", 0, kind, ";".join(kept))
+            ctypes.windll.user32.SendMessageTimeoutW(0xFFFF, 0x1A, 0, "Environment", 2, 5000, None)
+        return [p for p in parts if p.lower() in drop]
+
+
+def cmd_uninstall():
+    done = []
+    for agent in AGENTS.values():
+        if remove_block(agent["rules"], START, END):
+            done.append(f"rules taken out of {agent['rules']}")
+    extra = load_settings().get("rules_file")
+    if extra and remove_block(Path(extra), START, END):
+        done.append(f"rules taken out of {extra}")
+    for f in shell_files():
+        if remove_block(f, SH_START, SH_END):
+            done.append(f"commands taken out of {f}")
+    if WINDOWS and not SANDBOX:
+        removed = remove_from_windows_path(PATH_FOLDERS)
+        if removed:
+            done.append("PATH entries removed: " + ", ".join(removed))
+    claude = HOME / ".claude"
+    for skill in ("piy-save", "piy-sops"):
+        if (claude / "skills" / skill).is_dir():
+            shutil.rmtree(claude / "skills" / skill)
+            done.append(f"Claude skill {skill} removed")
+    settings_file = claude / "settings.json"
+    if settings_file.exists():
+        try:
+            data = json.loads(settings_file.read_text(encoding="utf-8"))
+        except ValueError:
+            data = None
+        if data is not None:
+            changed = False
+            if "statusline.js" in (data.get("statusLine") or {}).get("command", "") and \
+                    str(HUB.as_posix()) in data["statusLine"]["command"]:
+                del data["statusLine"]
+                changed = True
+                done.append("status line removed")
+            if changed:
+                settings_file.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    if SETTINGS.exists():
+        SETTINGS.unlink()
+        done.append("piy-genie.json removed (piy-lamp now sees this computer as not installed)")
+    for line in done:
+        log("Uninstall: " + line)
+    say("Taken out:" if done else "Nothing of piy-lamp was found to take out.")
+    for line in done:
+        say(f"- {line}")
+    say("\nKept on purpose: your projects (all of piy-projects, including your key safe and its keys),\n"
+        "their private GitHub copies, your master key, and the tools mise installed.\n"
+        "Claude Code stays in auto mode, its plugins stay installed (remove them in Claude Code if you want).")
+    return 0
 
 
 # ---------- entry point ----------
@@ -379,6 +541,10 @@ def main(argv):
     new, cont, file_ = option(argv, "--new"), option(argv, "--continue"), option(argv, "--file")
     jobs = {
         ("status", 1): lambda: cmd_status(),
+        ("plan", 1): lambda: cmd_plan(),
+        ("plan", 2): lambda: cmd_plan(argv[1]),
+        ("log", 2): lambda: cmd_log(argv[1]),
+        ("uninstall", 1): lambda: cmd_uninstall(),
         ("copy-from", 2): lambda: cmd_copy_from(argv[1]),
         ("init", 2): lambda: cmd_init(argv[1], new, cont),
         ("rules", 1): lambda: cmd_rules(file_),

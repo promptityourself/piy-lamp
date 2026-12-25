@@ -120,6 +120,54 @@ class SetupTest(Home):
         self.assertIn("SKIPPED  Status line", r.stdout)
 
 
+class LifecycleTest(Home):
+    def test_plan_log_auto_mode_and_uninstall(self):
+        hub = self.home / "piy-projects" / "piy-genie"
+        plan = self.setup("plan", "claude").stdout
+        self.assertIn("Fresh install", plan)
+        self.assertIn("auto mode", plan)
+        self.setup("copy-from", str(ROOT))
+        self.setup("init", "claude")
+        rules = self.home / ".claude" / "CLAUDE.md"
+        rules.parent.mkdir(parents=True)
+        rules.write_text("# Mine\n", encoding="utf-8")
+        (self.home / ".claude" / "settings.json").write_text(
+            json.dumps({"theme": "dark", "permissions": {"defaultMode": "bypassPermissions", "allow": ["Bash(ls)"]}}))
+        self.setup("rules")
+        r = self.setup("shell")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.setup("claude-extras")
+        cs = json.loads((self.home / ".claude" / "settings.json").read_text())
+        self.assertEqual(cs["permissions"], {"defaultMode": "auto", "allow": ["Bash(ls)"]})
+        self.assertEqual(cs["theme"], "dark")
+        self.setup("log", "Installed Git with winget")
+        log = (hub / "install-log.md").read_text(encoding="utf-8")
+        for words in ("Copied piy-lamp", "Agent: claude", "CLAUDE.md", "auto mode (was bypassPermissions)",
+                      "Installed Git with winget"):
+            self.assertIn(words, log)
+        self.assertIn("Update", self.setup("plan").stdout)
+
+        r = self.setup("uninstall")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(rules.read_text(encoding="utf-8"), "# Mine\n")
+        cs = json.loads((self.home / ".claude" / "settings.json").read_text())
+        self.assertNotIn("statusLine", cs)
+        self.assertFalse((self.home / ".claude" / "skills" / "piy-save").exists())
+        self.assertEqual(self.setup("status").stdout.strip(), "install")
+        for f in (self.home / "Documents" / "WindowsPowerShell" / "Microsoft.PowerShell_profile.ps1",
+                  self.home / ".bashrc", self.home / ".zshrc"):
+            if f.exists():
+                self.assertNotIn("piy-lamp", f.read_text(encoding="utf-8"))
+        self.assertTrue((hub / "tools" / "piy_open.py").exists())  # projects are kept
+        self.assertIn("Kept on purpose", r.stdout)
+
+    def test_gemini_rules_place(self):
+        self.setup("copy-from", str(ROOT))
+        self.setup("init", "gemini")
+        self.setup("rules")
+        self.assertIn("piy-lamp rules start", (self.home / ".gemini" / "GEMINI.md").read_text(encoding="utf-8"))
+
+
 class OpenTest(Home):
     def test_bad_name_gets_a_suggestion(self):
         r = self.run_py(OPEN, "open", "My Project")
