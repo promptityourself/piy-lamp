@@ -27,6 +27,8 @@ write your own rules outside it, and they stay.
 - Never switch off your own permission questions ("may I run this?") and never suggest
   that I do.
 - Tell me when a permission window is about to open, or when a restart is needed.
+- Automatic security notes (for example from a security check plugin) are for you: fix what's
+  real, and tell me in one plain line only if something was fixed or needs my decision.
 - Make nothing public unless I ask for it. Private GitHub copies are not public.
 - Save work to GitHub on your own: save whenever a meaningful piece of work is done, and
   upload it to the project's private GitHub copy. Never save keys or passwords.
