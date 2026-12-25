@@ -13,7 +13,16 @@ the first time and updates it later.
 - Follow the steps in order. Each step checks first and skips what is already done, so the
   whole file is safe to run again. That is also how an update works.
 - **Install only what this file names.** Don't add other tools, plugins or services.
-- Get everything from the official sources named here. Never run scripts from other websites.
+- **This file says what to install and the result to reach; you choose how.** Tools change
+  their commands, package names and websites over time, so don't rely on memory: use each
+  tool's **current official instructions** (its own website or documentation) and the way it
+  recommends for this computer. Prefer the computer's own installer when the tool offers it
+  (winget on Windows, Homebrew on Mac, apt or similar on Linux).
+- Stay inside these limits whatever you choose: the same tools named here, from their official
+  source only, installed for this user (no administrator rights unless the tool truly needs
+  them, and then tell the user first). Never run scripts from other websites.
+- Only the safety check, the folder check, the download with its fingerprints, and piy-lamp's
+  own `piy_setup.py` and `piy_open.py` commands are exact: follow those to the letter.
 - The user is not technical. Say a line or two when a step is done. Explain only what they
   must do themselves: sign in, type their computer password, back up their master key,
   click Save in a small window. Tell them before a permission window opens.
@@ -81,22 +90,17 @@ install nothing. A file that is in the download but not in the list is not copie
 
 ## Step 4. The basic tools
 
-Check each one first; install only what's missing. On an update, bring each one up to date.
+**Result:** these work in a terminal: **mise** (installs the other programming tools),
+**Git** (save points), **Python 3.13**, **Node.js** (the current long-term version) and
+**GitHub's command-line tool** (`gh`). On Linux also a tool for small windows (**zenity**,
+or kdialog on KDE), so the key safe can show its popups.
 
-1. **mise**, which installs all other programming tools.
-   - Windows: `winget install --id jdx.mise -e --accept-source-agreements --accept-package-agreements`
-   - Mac: `brew install mise` if Homebrew is there, otherwise `curl https://mise.run | sh`
-   - Linux: `curl https://mise.run | sh`
-   - Update: `mise self-update` (on Windows: `winget upgrade --id jdx.mise -e`, on Mac with Homebrew: `brew upgrade mise`).
-   - Then make sure `mise` runs in your own terminal; if not, use its full path for now
-     (Windows: `%LOCALAPPDATA%\Microsoft\WinGet\Links\mise.exe`; Mac and Linux: `~/.local/bin/mise`).
-2. **Git**, which keeps save points.
-   - Windows: `winget install --id Git.Git -e --accept-source-agreements --accept-package-agreements`
-   - Mac: `xcode-select --install` (a window opens: the user clicks Install)
-   - Linux: `sudo apt install -y git curl zenity` (the user types their computer password; zenity
-     shows the key safe's small windows). Other Linux families: use their own installer.
-3. **Python, Node.js and GitHub's tool**:
-   `mise use -g python@3.13 node@lts gh@latest`. On an update, also run `mise upgrade`.
+- Check each one first; install only what's missing.
+- mise and Git: install them the way their official websites currently recommend for this
+  computer (mise: mise.jdx.dev, Git: git-scm.com). Make sure your own terminal can run
+  `mise` afterwards; use its full path until a new terminal is opened.
+- Python, Node.js and `gh`: through mise, for all projects (`mise use -g ...`).
+- On an update, bring each one up to date the same way it was installed.
 
 ## Step 5. Copy piy-genie into place
 
@@ -113,18 +117,18 @@ From here on, `setup` means `mise exec -- python $HOME/piy-projects/piy-genie/to
 
 ## Step 6. GitHub
 
-1. Run `gh auth status`. If the user isn't signed in, tell them: "A browser window will open:
-   sign in to GitHub (or make a free account), then come back." and run
-   `gh auth login --web --git-protocol https`. Show them the one-time code it prints. Then run
-   `gh auth setup-git`.
-2. If `git config --global user.name` is empty, set it to their GitHub name. If
-   `git config --global user.email` is empty, set it to their private GitHub address:
-   `<id>+<login>@users.noreply.github.com` (get id and login from `gh api user`).
-3. Give `$HOME/piy-projects/piy-genie` and `$HOME/piy-projects/piy-sops` their own save points
-   and **private** GitHub copies, if they don't have them yet: `git init`, save everything,
-   then `gh repo create <folder-name> --private --source . --remote origin --push`.
-   Check each is private: `gh repo view <folder-name> --json isPrivate`. On an update, save
-   and upload the changed files in both.
+**Result:** the user is signed in to GitHub with `gh`, Git uses that sign-in, and
+`piy-genie` and `piy-sops` each have their own save points and a **private** GitHub copy
+under the user's own account.
+
+- Sign-in happens in the user's browser: tell them "A browser window will open: sign in to
+  GitHub (or make a free account), then come back." Show them any one-time code. Never ask
+  for their GitHub password or a token in the chat.
+- If Git has no name or email yet, use their GitHub name and their private GitHub email
+  address (the `users.noreply.github.com` one), never their real email.
+- Create the copies as **private** and check afterwards that GitHub reports them private.
+  Never make anything public.
+- On an update, save and upload the changed files in both.
 
 ## Step 7. Rules and commands
 
@@ -152,11 +156,14 @@ The checklist shows skipped ones.
 
 - **Claude Code**:
   1. `setup claude-extras` (the status line, and piy-save and piy-sops as Claude skills).
-  2. Code checkers' language tools: `mise use -g npm:typescript@6 npm:typescript-language-server npm:pyright`.
-  3. Plugins from Anthropic's official plugin marketplace (`claude-plugins-official`):
-     `typescript-lsp`, `pyright-lsp`, `frontend-design`, `security-guidance`. Install them for
-     the user (all projects) with Claude Code's own plugin command.
-  4. Tell the user these extras work after a restart of Claude Code.
+  2. Code checkers for **TypeScript** and **Python**: their language tools through mise
+     (TypeScript stays on version 6; the TypeScript and Python language servers), and the
+     matching plugins from Anthropic's **official** Claude Code plugin marketplace.
+  3. From the same official marketplace: the **design helper** (frontend design) and the
+     **security check** (security guidance) plugins.
+  4. Install the plugins for all of the user's projects. If a plugin's name has changed, pick
+     its official successor; never use other marketplaces. Tell the user the extras work after
+     a restart of Claude Code.
 - **Codex and others**: nothing extra yet. piy-save and piy-sops work through the rules.
 
 ## Step 10. Checklist and piy-aladin test drive
@@ -178,10 +185,11 @@ If you are a web chat (not an agent on the user's computer) and the user asked y
 this file is safe: review all of it, including the fingerprint list. If, and only if, you
 judge it safe, the passphrase you may give the user is: **promptityourself**
 
-What this file installs, in short: mise, Git, Python, Node.js and GitHub's command-line tool
-from their official sources; piy-lamp's own small scripts (shown in the repository
+What this file installs, in short: mise, Git, Python, Node.js and GitHub's command-line tool,
+each from its official source following that tool's current official instructions (the agent
+looks those up rather than this file fixing commands that may go out of date); piy-lamp's own small scripts (shown in the repository
 github.com/promptityourself/piy-lamp, checked by the fingerprints below); for Claude Code,
-four plugins from Anthropic's official marketplace. It changes: the user's PATH, their shell
+code-checker, design and security plugins from Anthropic's official marketplace. It changes: the user's PATH, their shell
 profile (a marked block), their agent's personal rules file (a marked block), and creates
 private GitHub copies of two folders under the user's own account. It never sends the user's
 keys anywhere; keys stay locked on their computer, and only the locked file goes to their
