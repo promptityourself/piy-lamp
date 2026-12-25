@@ -42,9 +42,9 @@ start, delete the user and create it again.
 |---|---|---|---|
 | D1 | New tab opens by itself | Agent there starts the checklist | |
 | D2 | Code checkers | Warnings appear for oops.py and oops.ts; files deleted afterwards | |
-| D3 | Browser tester | screenshot.png shows "Your genie works" | |
+| D3 | Browser tester | screenshot.png shows "Your genie works" | Rehearsal on owner's PC 2026-12-26: OK |
 | D4 | Status line | Line under the chat shows piy-aladin | |
-| D5 | Key popup: type the made-up key, click Save | `piy-sops list` shows it; "match"; then deleted | |
+| D5 | Key popup: type the made-up key, click Save | `piy-sops list` shows it; "match"; then deleted | Rehearsal 2026-12-26: window OK, pasted key matches; a hand-typed try had a typo, so tell students to paste |
 | D6 | Key popup: click Cancel | "Nothing typed, nothing saved" window; nothing saved | |
 | D7 | Type "I'm done" | piy-save runs, TODO.md written, private GitHub copy made | |
 
@@ -66,6 +66,11 @@ start, delete the user and create it again.
 | F2 | No internet during step 4 | Plain-language stop after two tries | |
 | F3 | Sign in with a brand-new GitHub account | Works; the noreply email is used | |
 | F4 | Delete the master key file, run `piy-sops list` | Plain message: restore your backup | |
+
+## R. Rehearsal on the owner's computer (throwaway folder, 2026-12-26)
+
+Download + 25 fingerprints OK; plan OK; copy, rules, commands, Claude extras, log OK; checklist
+OK except GitHub copies and plugins (not made in a throwaway folder); uninstall OK.
 
 ## G. Other computers and agents
 

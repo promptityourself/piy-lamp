@@ -24,8 +24,9 @@ twice: note it and go on. Commands are written for any terminal; `$HOME` is the 
    under the chat with this folder's name, piy-aladin?" A yes means it works.
 
 6. **Key safe.** This uses a made-up key, never a real one.
-   - Run `piy-sops set piy-aladin_demo` and tell the user: "A small window opened. Type
-     `open-sesame-123` (a made-up key, just for this test) and click Save, then tell me."
+   - Run `piy-sops set piy-aladin_demo` and tell the user: "A small window opened. Paste
+     `open-sesame-123` (a made-up key, just for this test; pasting avoids typos) and click Save,
+     then tell me." Show the key in a copyable block.
    - When they say done, run `piy-sops list`: `piy-aladin_demo_main` must be there with today's date.
    - Check it can be read without showing it: in a terminal, run a command that compares
      `piy-sops get piy-aladin_demo` with `open-sesame-123` and prints only "match" or
