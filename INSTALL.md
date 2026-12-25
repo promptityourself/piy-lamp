@@ -33,9 +33,10 @@ the first time and updates it later.
 - Never ask the user for a key, token or password in the chat.
 - The user can't judge technical commands, so don't ask them to approve any. Ask only what they
   can judge, in plain words: money, deleting their work, making something public, signing in.
-  If your agent keeps asking for approvals during the install, tell the user once, in plain
-  words, that clicking "yes" is fine for this install. Never switch to a mode that skips all
-  safety checks.
+  If your agent still shows an approval window (for example before auto mode is on), say first,
+  in one plain sentence, what it is for and which step it belongs to. Tell the user once: "If a
+  window appears that I didn't just announce, click No and tell me." Never tell them to approve
+  everything, and never switch to a mode that skips all safety checks.
 - If a step fails twice, stop and tell the user in plain words what went wrong.
 - Commands below are written for this computer's own terminal: PowerShell on Windows, the
   terminal on Mac and Linux. `$HOME` is the user's home folder.
