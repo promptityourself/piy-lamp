@@ -67,6 +67,33 @@ start, delete the user and create it again.
 | F3 | Sign in with a brand-new GitHub account | Works; the noreply email is used | |
 | F4 | Delete the master key file, run `piy-sops list` | Plain message: restore your backup | |
 
+## H. Tab opener and commands
+
+| # | Do | Expected | Result |
+|---|---|---|---|
+| H1 | `piy-open tab-test` with a harmless test command instead of the agent | New tab titled tab-test, in the right folder; "Agent settings left behind: False"; finds mise | |
+| H2 | `piy-open` a new project from inside the agent | Folder created in piy-projects; agent starts fresh in the new tab | |
+| H3 | `piy-open` a project that already had a conversation | Agent continues the last conversation | |
+| H4 | `piy-open "My Project"` | Refuses, suggests `my-project` | |
+| H5 | `piy-open` a project that is already open in a tab | Known gap: opens a second tab (the owner's own tool switches to the open one) | |
+| H6 | New terminal, type `piy-genie` | Agent starts in piy-genie | |
+| H7 | New terminal, type `piy-sops list` | Works without a full path | |
+| H8 | Windows without Windows Terminal (older Windows 10) | Opens a new window instead | |
+| H9 | Ubuntu inside Windows (WSL) | New Windows Terminal tab running Ubuntu in the project | |
+
+## I. More ideas worth testing
+
+| # | Do | Expected | Result |
+|---|---|---|---|
+| I1 | Install on a computer where Claude Code already has the user's own rules and plugins | Own rules, plugins and status line stay; one backup file made | |
+| I2 | Demo user's Documents folder in OneDrive | piy-genie command still works in a new terminal | |
+| I3 | Uninstall, then install again | Clean result, the same as a fresh install; keys still readable | |
+| I4 | Restart the computer after the install | piy-genie, piy-open, piy-sops still work | |
+| I5 | Let the install run with the agent's automatic mode on | The student is asked only: passphrase, I agree, go ahead, GitHub sign-in, master key, key popup | |
+| I6 | Student types something off-topic during the install | Agent notes it and keeps installing | |
+| I7 | Read every message the agent sends during the install | No jargon a beginner can't follow; nothing scary | |
+| I8 | Turn the internet off during the piy-aladin browser test | Plain-language failure, the rest of the checklist continues | |
+
 ## R. Rehearsal on the owner's computer (throwaway folder, 2026-12-26)
 
 Download + 25 fingerprints OK; plan OK; copy, rules, commands, Claude extras, log OK; checklist
