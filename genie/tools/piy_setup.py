@@ -4,7 +4,8 @@ The agent following INSTALL.md runs these. Every command is safe to run again.
 
   python piy_setup.py status                     installed already? prints "install" or "update"
   python piy_setup.py plan                       what the install will add or change, in plain words
-  python piy_setup.py copy-from <piy-lamp-dir>   copy piy-lamp's files into piy-genie and piy-sops
+  python piy_setup.py copy-from <piy-lamp-dir>   check fingerprints, copy into piy-genie and piy-sops
+  python piy_setup.py aladin <piy-lamp-dir>      make the piy-aladin demo project (update: its checklist)
   python piy_setup.py init <agent> [--new "<cmd>"] [--continue "<cmd>"]
                                                  remember which agent the user has (claude, codex, ...)
   python piy_setup.py rules [--file <path>]      write the rules block into the agent's rules file
@@ -21,6 +22,7 @@ computer's own settings (PATH, PowerShell) alone.
 Part of piy-lamp. Updated by piy-lamp: don't edit it here.
 """
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -118,32 +120,84 @@ def copy_file(src, dst):
     shutil.copy2(src, dst)
 
 
+FOLDERS = ("genie", "sops", "aladin")
+HUB_NOTES = ("genie/AGENTS.md", "genie/CLAUDE.md", "genie/.gitignore")
+
+
+def verified_files(src):
+    """The fingerprint list in INSTALL.md, checked against the download.
+
+    Returns {relative path: Path}, or raises with a plain reason. Every file in genie/,
+    sops/ and aladin/ must be listed and match; anything else means the download was changed.
+    """
+    rows = dict(re.findall(r"\| `([^`]+)` \| `([0-9a-f]{64})` \|",
+                           (src / "INSTALL.md").read_text(encoding="utf-8")))
+    if not rows:
+        raise ValueError("INSTALL.md has no fingerprint list")
+    found = {f.relative_to(src).as_posix() for folder in FOLDERS if (src / folder).is_dir()
+             for f in (src / folder).rglob("*") if f.is_file()}
+    extra = sorted(found - set(rows))
+    if extra:
+        raise ValueError("the download has files that aren't in the fingerprint list: " + ", ".join(extra))
+    files = {}
+    for rel, digest in rows.items():
+        f = src / rel
+        if not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest() != digest:
+            raise ValueError(f"{rel} is missing or doesn't match its fingerprint")
+        files[rel] = f
+    return files
+
+
 def cmd_copy_from(source):
     src = Path(source).resolve()
     if not (src / "INSTALL.md").exists() or not (src / "genie").is_dir():
         say(f"That isn't a piy-lamp folder: {src}")
         return 1
-    # piy-lamp's own files: always replaced with the newest copy.
-    for folder in ("tools", "skills"):
-        for f in sorted((src / "genie" / folder).rglob("*")):
-            if f.is_file() and "__pycache__" not in f.parts:
-                copy_file(f, HUB / folder / f.relative_to(src / "genie" / folder))
-    copy_file(src / "genie" / "rules.md", HUB / "rules.md")
-    # The hub's own notes: only made when missing, the user may have changed them.
-    for name in ("AGENTS.md", "CLAUDE.md", ".gitignore"):
-        if not (HUB / name).exists():
-            copy_file(src / "genie" / name, HUB / name)
-    # The key safe: the tool is replaced, the locked keys file is never touched.
-    for f in sorted((src / "sops").rglob("*")):
-        if f.is_file() and "__pycache__" not in f.parts:
-            target = SOPS / f.relative_to(src / "sops")
-            if target.name != "keys.sops.json" and not (target.name == ".gitignore" and target.exists()):
-                copy_file(f, target)
+    try:
+        files = verified_files(src)
+    except ValueError as problem:
+        say(f"STOP: nothing was copied, because {problem}.")
+        return 1
+    for rel, f in files.items():
+        top, _, rest = rel.partition("/")
+        if top == "genie":
+            # piy-lamp's own files are replaced; the hub's own notes only made when missing.
+            target = HUB / rest
+            if rel in HUB_NOTES and target.exists():
+                continue
+        elif top == "sops":
+            # The key safe: the tool is replaced, the locked keys file is never touched.
+            target = SOPS / rest
+            if target.name == "keys.sops.json" or (target.name == ".gitignore" and target.exists()):
+                continue
+        else:
+            continue  # aladin/ is copied by cmd_aladin
+        copy_file(f, target)
     if not WINDOWS:
         (SOPS / "bin" / "piy-sops").chmod(0o755)
     (HUB / "explained").mkdir(exist_ok=True)
     log(f"Copied piy-lamp's files into {HUB} and {SOPS}")
     say(f"Copied piy-lamp's files into {HUB} and {SOPS}.")
+    return 0
+
+
+# ---------- piy-aladin ----------
+
+def cmd_aladin(source):
+    """Copies the demo project: everything on a fresh install, only its checklist on an update."""
+    src = Path(source).resolve()
+    try:
+        files = verified_files(src)
+    except ValueError as problem:
+        say(f"STOP: nothing was copied, because {problem}.")
+        return 1
+    aladin = PROJECTS / "piy-aladin"
+    fresh = not aladin.exists()
+    for rel, f in files.items():
+        if rel.startswith("aladin/") and (fresh or rel == "aladin/CHECKLIST.md"):
+            copy_file(f, aladin / rel[len("aladin/"):])
+    log(f"{'Made' if fresh else 'Updated the checklist of'} the piy-aladin demo project")
+    say(f"piy-aladin {'made' if fresh else 'checklist updated'}: {aladin}")
     return 0
 
 
@@ -548,6 +602,7 @@ def main(argv):
         ("log", 2): lambda: cmd_log(argv[1]),
         ("uninstall", 1): lambda: cmd_uninstall(),
         ("copy-from", 2): lambda: cmd_copy_from(argv[1]),
+        ("aladin", 2): lambda: cmd_aladin(argv[1]),
         ("init", 2): lambda: cmd_init(argv[1], new, cont),
         ("rules", 1): lambda: cmd_rules(file_),
         ("shell", 1): lambda: cmd_shell(),

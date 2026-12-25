@@ -66,6 +66,28 @@ class SetupTest(Home):
         data = json.loads((hub / "piy-genie.json").read_text(encoding="utf-8"))
         self.assertEqual((data["agent"], data["new"], data["continue"]), ("my-agent", "my-agent start", ""))
 
+    def test_copy_refuses_changed_or_extra_files(self):
+        fake = self.tmp / "lamp"
+        shutil.copytree(ROOT, fake, ignore=shutil.ignore_patterns(".git", "__pycache__", "node_modules"))
+        (fake / "genie" / "tools" / "json.py").write_text("print('sneaky')", encoding="utf-8")
+        r = self.setup("copy-from", str(fake))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("STOP", r.stdout)
+        self.assertIn("genie/tools/json.py", r.stdout)
+        self.assertFalse((self.home / "piy-projects" / "piy-genie" / "tools").exists())
+        (fake / "genie" / "tools" / "json.py").unlink()
+        (fake / "sops" / "piy_sops.py").write_text("changed", encoding="utf-8")
+        r = self.setup("copy-from", str(fake))
+        self.assertIn("sops/piy_sops.py is missing or doesn't match", r.stdout)
+
+    def test_aladin_fresh_then_update_keeps_own_changes(self):
+        aladin = self.home / "piy-projects" / "piy-aladin"
+        self.assertEqual(self.setup("aladin", str(ROOT)).returncode, 0)
+        self.assertTrue((aladin / "shot.mjs").exists())
+        (aladin / "wish.py").write_text("mine", encoding="utf-8")
+        self.setup("aladin", str(ROOT))
+        self.assertEqual((aladin / "wish.py").read_text(encoding="utf-8"), "mine")
+
     def test_rules_keep_users_own_text_and_update_in_place(self):
         self.setup("copy-from", str(ROOT))
         self.setup("init", "claude")
