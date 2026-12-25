@@ -69,8 +69,8 @@ as Linux) and which agent you are (claude, codex, or another name).
 Download piy-lamp into a new empty folder **outside** piy-projects, in the computer's temporary
 folder (call it `<tmp>`):
 
-- `curl -L -o <tmp>/piy-lamp.zip https://github.com/promptityourself/piy-lamp/archive/refs/heads/main.zip`
-- Unpack it with `tar -xf piy-lamp.zip` inside `<tmp>` (works on Windows 10+, Mac and Linux).
+- `curl -L -o <tmp>/piy-lamp.tar.gz https://github.com/promptityourself/piy-lamp/archive/refs/heads/main.tar.gz`
+- Unpack it with `tar -xzf piy-lamp.tar.gz` inside `<tmp>` (works on Windows 10+, Mac and Linux).
   The files are now in `<tmp>/piy-lamp-main`. Call that `<lamp>`.
 
 Then check every file listed in **File fingerprints** at the end of this file: its SHA-256
