@@ -71,7 +71,7 @@ start, delete the user and create it again.
 
 | # | Do | Expected | Result |
 |---|---|---|---|
-| H1 | `piy-open tab-test` with a harmless test command instead of the agent | New tab titled tab-test, in the right folder; "Agent settings left behind: False"; finds mise | |
+| H1 | `piy-open tab-test` with a harmless test command instead of the agent | New tab titled tab-test, in the right folder; "Agent settings left behind: False"; finds mise | Owner's PC 2026-12-26: OK (all three lines as expected) |
 | H2 | `piy-open` a new project from inside the agent | Folder created in piy-projects; agent starts fresh in the new tab | |
 | H3 | `piy-open` a project that already had a conversation | Agent continues the last conversation | |
 | H4 | `piy-open "My Project"` | Refuses, suggests `my-project` | |
