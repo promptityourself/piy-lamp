@@ -124,7 +124,7 @@ OK except GitHub copies and plugins (not made in a throwaway folder); uninstall 
   everything installed and changed, auto mode set back on uninstall); new web-chat question;
   welcome steps match what really happens (new tabs get a first message), key window stays,
   pointer aims at real buttons, bigger terminal text, screen readers hear only the notes.
-- All of it is guarded by `tests/test_review_fixes.py`. Not yet re-checked by a real second
+- The main fixes are guarded by `tests/test_review_fixes.py`. Not yet re-checked by a real second
   Windows user, a Mac, Linux or WSL.
 
 ## Review before the first real test, 2026-12-26

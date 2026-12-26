@@ -9,7 +9,7 @@ emails, keys, paths with a username, or the owner's own projects.
   any computer (Windows, Mac, Linux). Same file installs and updates. No version numbers.
 - `genie/` goes into the student's `~/piy-projects/piy-genie`, `sops/` into `~/piy-projects/piy-sops`,
   `aladin/` into `~/piy-projects/piy-aladin` (the test drive).
-- `genie/tools/piy_setup.py` does the mechanical steps; `piy_open.py` opens tabs; `sops/piy_sops.py`
+- `genie/tools/piy_setup.py` does the mechanical steps; `genie/tools/piy_open.py` opens tabs; `sops/piy_sops.py`
   is the key safe (popups for typing keys). piy_sops.py and the two skills started as copies of the
   owner's piy-sops and piy-save projects, made generic.
 - After every change to genie/, sops/ or aladin/: run `mise exec -- python dev/fingerprints.py`, then
@@ -37,5 +37,11 @@ emails, keys, paths with a username, or the owner's own projects.
 - A starter, not a skill: leaves only one rules line on how to update (2026-12-26)
 - Core pieces for every agent; extras (status line, plugins) only where the agent supports them, skipped without asking (2026-12-26)
 - Keys are typed into the computer's own small popup window, terminal only as fallback (2026-12-26)
+- Every skill's SKILL.md must contain the word "piy-lamp": that is how an update knows the copy in
+  Claude Code is ours and may be replaced (2026-12-26)
+- The README links the plain-text INSTALL.md for the web-chat check: easy to copy whole, and it is
+  the same text the agent downloads (2026-12-26)
+- The "nothing personal" test looks up the user's own names when it runs; never write them in a
+  test (2026-12-26)
 
 ## Tried, didn't work
