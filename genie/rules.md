@@ -48,6 +48,10 @@ write your own rules outside it, and they stay.
   question or topic, named `project-name-topic-explained.html`. If you can make a web page
   that opens in the chat app (like Claude's artifact pages), use that. Otherwise save the file
   in `~/piy-projects/piy-genie/explained/` and open it in my browser.
+- The welcome page (`explained/piy-genie-welcome-explained.html`) and its plan
+  (`piy-genie-welcome-storyboard.md`) come from piy-lamp and are replaced on every update. When I
+  ask to improve it, read the storyboard, copy the page to `explained/my-piy-genie-welcome-explained.html`
+  (if that copy doesn't exist yet), change only the copy, and open it in my browser.
 
 ## My projects
 

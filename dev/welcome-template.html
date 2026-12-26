@@ -14,6 +14,15 @@ code{font-family:"Noto Sans Mono",ui-monospace,monospace;background:#eceef2;padd
 button{font-family:inherit}
 button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .top{background:var(--blue);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:8px max(2vw,14px)}
+.toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast kbd{font:700 15px 'Noto Sans',sans-serif;background:#fff;color:var(--ink);border-radius:6px;padding:1px 8px;margin:0 2px}
+dialog{border:0;border-radius:18px;padding:22px 24px;max-width:min(560px,92vw);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,13,22,.5)}
+dialog h2{margin:0 0 8px;font-weight:800;font-size:26px}
+dialog p{color:var(--muted);margin:0 0 10px}
+dialog .small{font-size:14px}
+dialog .chip{width:100%;margin-bottom:10px}
+dialog .close{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
 .fs{min-height:40px;padding:0 14px;border-radius:9px;border:1px solid #6b7690;background:transparent;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
 @media(min-width:901px){html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden}main{flex:1;min-height:0;width:100%}.menu{overflow-y:auto}#view{display:flex;flex-direction:column;min-height:0}#scr{flex:1;min-height:0;container-type:size;display:grid;place-items:center}#scr .screen{width:min(100cqw,calc(100cqh * 1.6))}.sheet{overflow-y:auto}}
 .top svg{width:32px;height:32px;flex:none}
@@ -213,13 +222,20 @@ __TILE__<h1>Your piy-genie: how to use it</h1>
 <button id="os-win" aria-pressed="true">Windows</button>
 <button id="os-mac" aria-pressed="false">Mac</button>
 </div>
-<button class="fs" id="fs">&#9974; Full screen</button>
+<button class="fs" id="bm">&#9734; Bookmark</button><button class="fs" id="imp">&#9998; Improve this page</button><button class="fs" id="fs">&#9974; Full screen</button>
 </header>
 <main>
 <nav class="menu" id="menu" aria-label="What do you want to do?"><h2>What do you want to do?</h2><div class="foot" id="foot">__FOOT__</div>
 </nav>
 <section id="view" aria-live="polite"></section>
 </main>
+<div class="toast" id="toast" role="status" hidden></div>
+<dialog id="impdlg" aria-labelledby="imph"><h2 id="imph">Want to improve this page?</h2>
+<p>This page is yours. Your genie can change it: more steps, your own projects, bigger text, another language. It keeps your own copy, so updates to piy-genie never overwrite it.</p>
+<p><b>Open your genie and say:</b></p>
+<button class="chip" id="impcopy"><span>Make my own copy of the piy-genie welcome page and improve it: add a step about ...</span><em>Copy</em></button>
+<p class="small">Change the last part to what you want. Your genie reads the plan behind this page first (piy-genie-welcome-storyboard.md, next to this page).</p>
+<form method="dialog"><button class="close">Close</button></form></dialog>
 
 <script>
 {
@@ -367,7 +383,7 @@ const CASES=[
   d:()=>DO(`Click <b>Copy</b> <i>(or select it and press</i> ${keys(MOD(),'C')}<i>)</i>`),
   sc:()=>desk(browser({pos:{l:'10%',t:'8%',w:'78%',h:'70%'},url:'replicate.com / account / api-tokens',html:`<h3>API tokens</h3><div style="display:flex;align-items:center;gap:1em;border:1px solid #e3e4e8;border-radius:.6em;padding:.8em 1em;margin-top:1em"><b style="font-size:.9em">My token</b><span style="flex:1;font-family:monospace;color:#777">r8_&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;</span><b class="press" style="--p:1.25s;background:#111;color:#fff;border-radius:.4em;padding:.3em 1em;font-size:.9em">Copy</b></div><div class="ap" style="--d:1.4s;margin-top:.8em;color:var(--green);font-weight:700">${OK} Copied</div>`})+cursor(['55%','85%'],['80%','32%'],.4))},
  {h:()=>'Tell your genie',
-  p:()=>'Say which key it is. Never paste the key into the chat: the genie opens a safe little window for that.',
+  p:()=>'Say which key it is. Never paste the key into the chat: the genie opens a separate little window for that.',
   d:()=>sayDo('Save my Replicate key'),
   sc:()=>{const s=say('Save my Replicate key',.3);return desk(term({tabs:GR(),body:agent({folder:'my-recipes',lines:[['me','Save my Replicate key',s.sent],['call','Bash(piy-sops set REPLICATE_API_TOKEN)',s.sent+.5,'A window opened on your screen'],['ai','Paste your key into that window, not here in the chat.',s.sent+1]],...s})})+s.key)}},
  {h:()=>'Paste it in the little window',
@@ -410,6 +426,7 @@ const CASES=[
 {id:'sheet',t:'Copy-ready phrases',s:'Things you can say'}
 ];
 
+const IMPROVE=document.getElementById('impcopy').querySelector('span').textContent;
 const PHRASES=[
 ['Start something new','Start a new project called my-recipes: a page to save my favourite recipes.'],
 ['Open old work','Open my-recipes.'],
@@ -418,7 +435,8 @@ const PHRASES=[
 ['Understand it','Explain step by step how my-recipes works. Make me a page.'],
 ['Add a key','Save my Replicate key.'],
 ['Something looks wrong','The Save button does nothing. Please find out why and fix it.'],
-['Stop for today',"I'm done."]];
+['Stop for today',"I'm done."],
+['Improve this page',IMPROVE]];
 
 /* ---------- page logic ---------- */
 let ci=0,si=0,timers=[];
@@ -466,6 +484,10 @@ function setOS(o){os=o;$('os-win').setAttribute('aria-pressed',o==='win');$('os-
 $('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
 addEventListener('fullscreenchange',()=>$('fs').innerHTML=document.fullscreenElement?'&#10005; Exit full screen':'&#9974; Full screen');
 if(!document.fullscreenEnabled)$('fs').hidden=true;
+let tt;const toast=h=>{const e=$('toast');e.innerHTML=h;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,4000)};
+$('bm').onclick=()=>toast(`To keep this page, press <kbd>${isW()?'Ctrl':'&#8984; Cmd'}</kbd>+<kbd>D</kbd> and click Done.`);
+$('imp').onclick=()=>$('impdlg').showModal();
+$('impcopy').onclick=async()=>{const e=$('impcopy').querySelector('em');try{await navigator.clipboard.writeText($('impcopy').querySelector('span').textContent);e.textContent='Copied'}catch(_){e.textContent='Select and copy it'}setTimeout(()=>e.textContent='Copy',1500)};
 $('os-win').onclick=()=>setOS('win');$('os-mac').onclick=()=>setOS('mac');
 setOS(os);
 }
