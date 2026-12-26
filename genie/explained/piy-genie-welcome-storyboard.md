@@ -57,13 +57,15 @@ Each use case is a short slideshow. "Next" on its last step goes straight into t
 2. Type `wt` to open Terminal (Mac: type `Terminal`): the word is typed, Enter flashes, the
    terminal opens.
 3. Type piy-genie: typed at the prompt, Enter flashes.
-4. Your genie is listening: the welcome box, `Read(TODO.md)`, "Welcome back! Last time...",
-   "What would you like to do today?"
+4. Your genie is listening: the welcome box; it waits for the student, who types "Where were
+   we?"; `Read(TODO.md)` and the answer. (The piy-genie command starts the agent without a
+   first message, so the page never shows it talking first.)
 
 ### Start a new project (build something new)
 1. Say what you want to build: one sentence with a short name.
 2. It makes a folder for it: a file window shows the new folder appear in piy-projects.
-3. A new tab opens for it (Mac: a new window): the agent starts inside the project.
+3. A new tab opens for it (Mac: a new window): the genie passes the request along as the new
+   tab's first message (rules.md tells it to), so the agent there starts right away.
 4. It builds and checks its work: `Write(...)` lines, files appear, "Works in the browser".
 5. Have a look, ask for changes: the page opens; "Make the title green" turns it green.
 6. It saves to your private GitHub: `Bash(git commit && git push)`, a private repo page.
@@ -71,14 +73,17 @@ Each use case is a short slideshow. "Next" on its last step goes straight into t
 ### Open a project you made (carry on where you stopped)
 1. Forgot the name? Ask: "List my projects" gets a list with one line each.
 2. Open it: "Open my-recipes" runs `piy-open` and a new tab (Mac: window) appears.
-3. It remembers where you were: `Read(TODO.md)` and the note from last time.
+3. It remembers where you were: the genie's first message asks the new tab to read TODO.md;
+   `Read(TODO.md)` and the note from last time.
 4. Carry on: "Yes, add photos" and the page gets photos.
 
 ### Save a key (when a service gives you one)
 1. Copy the key from the website: the pointer clicks Copy.
 2. Tell your genie: "Save my Replicate key" runs `piy-sops set ...`.
 3. Paste it in the little window: Ctrl + V / Cmd + V, dots fill the box, the pointer clicks Save.
-4. Locked away: "I never saw it", plus the never-paste-in-chat warning.
+   The window copies the real one ("piy-sops: shared_replicate_main") and stays on screen.
+4. Saved and locked away: the real "Saved shared_replicate_main." window with OK, "I never saw
+   it", plus the never-paste-in-chat warning.
 
 ### Ask it to explain (get a picture page)
 1. Ask for a page: "Explain how my-recipes works. Make me a page."
@@ -88,12 +93,20 @@ Each use case is a short slideshow. "Next" on its last step goes straight into t
 1. Say I'm done: runs `Skill(piy-save)`.
 2. It writes a note for next time: `Write(TODO.md)` and the note card.
 3. It saves everything: `Bash(git commit && git push)`, "Saved to GitHub".
-4. Close the window: the pointer clicks the close button and the terminal goes away.
+4. Close the window: the pointer clicks the close button and the terminal goes away. If
+   Terminal asks, click Close all (Mac: Terminate).
 
 ### Copy-ready phrases (things you can say)
 Phrases to tap and copy (start something new, open old work, see everything, change something,
 understand it, add a key, something looks wrong, stop for today, improve this page), then the
 courses box.
+
+## Reviewed
+
+December 2026: an outside review checked every step on Windows and Mac against what the tools
+really do. Fixed from it: steps that showed the agent acting before the student typed, the key
+window vanishing, the pointer missing buttons, small terminal text, and screen readers reading
+the fake screen letter by letter.
 
 ## Is this the right track?
 

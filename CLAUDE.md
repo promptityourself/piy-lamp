@@ -19,6 +19,12 @@ emails, keys, paths with a username, or the owner's own projects.
 
 ## Decided
 
+- piy-genie never updates itself: only when the user asks, and only after the web-chat check
+  (passphrase). The agent downloads the raw INSTALL.md to a file and follows that copy;
+  `copy-from --expect-install-sha` ties the download to it.
+- Tests must not write cache files into genie/, sops/ or aladin/ (the fingerprint check refuses
+  them): set `sys.dont_write_bytecode = True` before importing piy-lamp's scripts.
+
 - The welcome page is built, never edited by hand: change `dev/welcome-template.html`, then run
   `python dev/build_welcome.py` (reads the footer and follow links fresh from
   https://promptityourself.com/api/brand.json) and `python dev/fingerprints.py`.

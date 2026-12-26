@@ -39,6 +39,7 @@ main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;padding:14p
 .case .n{flex:none;width:30px;height:30px;border-radius:50%;background:#eceef2;display:grid;place-items:center;font-weight:800;font-size:14px}
 .case b{display:block;font-weight:700}
 .case small{color:var(--muted);font-size:13px}
+@media(max-height:820px) and (min-width:901px){.case small{display:none}.case{min-height:44px;padding:8px 12px}}
 .case[aria-current=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .case[aria-current=true] small{color:#c9cfdb}
 .case[aria-current=true] .n{background:var(--amber);color:var(--ink)}
@@ -90,7 +91,7 @@ main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;padding:14p
 .plus{color:#888;padding:0 .6em .35em;font-size:.95em}
 .mtitle{flex:1;text-align:center;color:#c8c8c8;font-size:.85em;padding-right:5em}
 .mac .plus{padding:0 .6em}
-.tb{flex:1;padding:.7em .9em .5em;font-family:"Noto Sans Mono",ui-monospace,monospace;font-size:.92em;line-height:1.5;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tb{flex:1;padding:.7em .9em .5em;font-family:"Noto Sans Mono",ui-monospace,monospace;font-size:1em;line-height:1.5;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .pr{color:#f5c463}
 .mac .pr{color:#7ee787}
 .ag{display:flex;flex-direction:column;height:100%}
@@ -159,6 +160,7 @@ main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;padding:14p
 .badge{position:absolute;background:#fff;color:#111;border-radius:2em;padding:.55em 1.1em;font-weight:700;display:flex;align-items:center;gap:.5em;box-shadow:0 .8em 2em rgba(0,0,0,.3);white-space:nowrap;z-index:7;font-family:"Noto Sans",sans-serif}
 .ok{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--green);color:#fff;font-size:.85em}
 .kf{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:20;animation:kf 1.3s ease both}
+.kft{place-items:start center;padding-top:2%}
 .kf span{display:flex;align-items:center;gap:.5em;background:rgba(10,13,22,.55);padding:.7em .9em;border-radius:1em}
 .kf kbd{font:800 2.4em "Noto Sans",sans-serif;background:#fff;color:var(--ink);border-radius:.25em;padding:.1em .45em;box-shadow:0 .14em 0 #a9adb8}
 .kf i{color:#fff;font-style:normal;font-size:2em;font-weight:800}
@@ -187,7 +189,7 @@ main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;padding:14p
 .nav button.ghost{background:#eceef2;color:var(--ink)}
 .nav button:disabled{opacity:.35;cursor:default}
 .dots{flex:1;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.dots button{min-height:0;width:12px;height:12px;padding:0;border-radius:6px;background:#c9ccd3}
+.dots button{min-height:0;width:14px;height:14px;padding:0;border-radius:7px;background:#8f96a3}
 .dots button[aria-current=true]{width:30px;background:var(--blue)}
 @media(max-width:600px){.nav #replay span{display:none}.nav>button{padding:0 14px}}
 
@@ -227,7 +229,7 @@ __TILE__<h1>Your piy-genie: how to use it</h1>
 <main>
 <nav class="menu" id="menu" aria-label="What do you want to do?"><h2>What do you want to do?</h2><div class="foot" id="foot">__FOOT__</div>
 </nav>
-<section id="view" aria-live="polite"></section>
+<section id="view"></section>
 </main>
 <div class="toast" id="toast" role="status" hidden></div>
 <dialog id="impdlg" aria-labelledby="imph"><h2 id="imph">Want to improve this page?</h2>
@@ -244,7 +246,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let os=/mac/i.test((navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'')?'mac':'win';
 const isW=()=>os==='win';
 const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-const T=s=>s.length*.04; /* typing time */
+const T=s=>s.length*.055; /* typing time */
 
 /* ---------- building blocks for the screen ---------- */
 const A=(d,g)=>{const a=[];if(d!=null)a.push(`pop .45s cubic-bezier(.3,1.4,.6,1) ${d}s both`);if(g!=null)a.push(`gone .35s ease ${g}s forwards`);return a.length?`animation:${a.join(',')};`:''};
@@ -254,14 +256,14 @@ const typer=(s,at,clear)=>`<span data-type="${esc(s)}" data-at="${at}"${clear!=n
 const PROMPT=()=>isW()?'PS C:\\Users\\you&gt;':'you@Mac ~ %';
 const WINKEY='&#8862; Win',CMD='&#8984; Cmd';
 const ENTER=()=>isW()?'Enter':'Return',MOD=()=>isW()?'Ctrl':'&#8984; Cmd';
-const kf=(keys,at)=>`<div class="kf" style="animation-delay:${at}s"><span>${keys.map(k=>`<kbd>${k}</kbd>`).join('<i>+</i>')}</span></div>`;
-const cursor=(from,to,at)=>`<svg class="cur" style="--x0:${from[0]};--y0:${from[1]};--x:${to[0]};--y:${to[1]};--d:${at}s" viewBox="0 0 20 28"><path d="M2 2v22l6-6 4 9 4-2-4-9h8z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const kf=(keys,at,top)=>`<div class="kf${top?' kft':''}" style="animation-delay:${at}s"><span>${keys.map(k=>`<kbd>${k}</kbd>`).join('<i>+</i>')}</span></div>`;
+const cursor=(from,to,at,target)=>`<svg class="cur"${target?` data-target="${target}"`:''} style="--x0:${from[0]};--y0:${from[1]};--x:${to[0]};--y:${to[1]};--d:${at}s" viewBox="0 0 20 28"><path d="M2 2v22l6-6 4 9 4-2-4-9h8z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 const badge=(html,p,d)=>`<div class="badge" style="left:${p.l};top:${p.t};${A(d)}">${html}</div>`;
 const note=(title,lines,p,d,warn)=>`<div class="note${warn?' warn':''}" style="${box(p)}${A(d)}"><b>${title}</b>${lines.join('<br>')}</div>`;
 const OK='<span class="ok">&#10003;</span>';
 
 function desk(inner){
- inner=`<div class="area">${inner}</div><!--BAND-->`;
+ inner=`<div class="area" aria-hidden="true">${inner}</div><!--BAND-->`;
  return isW()
   ?`<div class="screen win">${inner}<div class="tbar"><i style="background:linear-gradient(135deg,#4aa3ff,#1a5fd0)"></i><i style="background:#fff;border:1px solid #ccd"></i><i style="background:#1f1f1f"></i><i style="background:#f6c343"></i><i style="background:radial-gradient(circle,#4fc3f7,#1976d2)"></i><span class="clock">10:24<br>26/12/2026</span></div></div>`
   :`<div class="screen mac"><div class="mbar"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span style="margin-left:auto">Sat 10:24</span></div>${inner}<div class="dock"><i style="background:linear-gradient(#6fc3ff,#1d7cf2)"></i><i style="background:#2b2b2b"></i><i style="background:linear-gradient(#62a8f5,#3478f6)"></i><i style="background:radial-gradient(circle,#ffd54f,#f57c00)"></i><i style="background:#e9e9ee"></i></div></div>`;
@@ -270,7 +272,7 @@ function runbox({d,g,typed,at}){
  if(isW())return `<div class="w run" style="left:1.5%;top:38%;width:40%;${A(d,g)}z-index:8"><div class="title">Run<span class="ctl">&#10005;</span></div><div class="bd">Type the name of a program, folder, document or Internet resource, and Windows will open it for you.<div class="row">Open:<div class="field">${typed?typer(typed,at):''}<i class="caret" style="background:#111"></i></div></div><div class="btns"><b class="pri">OK</b><b>Cancel</b><b>Browse...</b></div></div></div>`;
  return `<div class="w spot" style="left:24%;top:24%;width:52%;${A(d,g)}z-index:8">&#128269;${typed?typer(typed,at):'<span class="ph">Spotlight Search</span>'}</div>`;
 }
-const TP={l:'6%',t:'7%',w:'66%',h:'75%'};
+const TP={l:'4%',t:'6%',w:'70%',h:'86%'};
 function term(o){
  const tabs=o.tabs||[{n:isW()?'Windows PowerShell':'zsh',act:1}];
  if(!isW()){ /* Mac: each project is its own Terminal window */
@@ -301,9 +303,13 @@ function keydlg({d,g,paste,save}){
  const dots=Array.from({length:16},(_,i)=>`<i class="ap" style="--d:${(paste+i*.03).toFixed(2)}s"></i>`).join('');
  const pos=isW()?'left:28%;top:28%;width:42%;':'left:31%;top:24%;width:38%;';
  const body=isW()
-  ?`<div class="title">piy-sops: save a key<span class="ctl">&#10005;</span></div><div class="bd"><p>Paste or type your <b>Replicate</b> key. It stays hidden and is saved locked.</p><div class="field">${dots}</div><div class="btns" style="margin-top:.9em"><b class="pri press" style="--p:${save}s">Save</b><b>Cancel</b></div></div>`
-  :`<div class="bd"><div class="lock">&#128274;</div><p><b>Save your Replicate key</b><br>Paste it here. It stays hidden and is saved locked.</p><div class="field">${dots}</div><div class="btns" style="margin-top:.9em;justify-content:center"><b>Cancel</b><b class="pri press" style="--p:${save}s">Save</b></div></div>`;
+  ?`<div class="title">piy-sops: shared_replicate_main<span class="ctl">&#10005;</span></div><div class="bd"><p>Paste or type the key for shared_replicate_main.<br>It stays hidden and is saved locked.</p><div class="field">${dots}</div><div class="btns" style="margin-top:.9em"><b class="pri press" style="--p:${save}s">Save</b><b>Cancel</b></div></div>`
+  :`<div class="bd"><div class="lock">&#128274;</div><p><b>piy-sops: shared_replicate_main</b><br>Paste or type the key for shared_replicate_main. It stays hidden and is saved locked.</p><div class="field">${dots}</div><div class="btns" style="margin-top:.9em;justify-content:center"><b>Cancel</b><b class="pri press" style="--p:${save}s">Save</b></div></div>`;
  return `<div class="w keydlg" style="${pos}${A(d,g)}z-index:8">${body}</div>`;
+}
+function savedNote(d,g){
+ const pos=isW()?'left:32%;top:30%;width:34%;':'left:34%;top:26%;width:32%;';
+ return `<div class="w keydlg" style="${pos}${A(d,g)}z-index:8">${isW()?'<div class="title">piy-sops<span class="ctl">&#10005;</span></div>':''}<div class="bd"><p>${isW()?'':'<b>piy-sops</b><br>'}Saved shared_replicate_main.</p><div class="btns" style="${isW()?'':'justify-content:center'}"><b class="pri okbtn">OK</b></div></div></div>`;
 }
 const recipePage=(gat,photos)=>`<h3${gat!=null?` class="greenat" style="--g:${gat}s"`:''}>My recipes</h3><div class="srch">&#128269; Search recipes</div><div class="rc"><div>${photos!=null?`<span class="ap" style="--d:${photos}s;background:linear-gradient(135deg,#f9c77d,#e08a3c)"></span>`:''}Pancakes</div><div>${photos!=null?`<span class="ap" style="--d:${photos+.3}s;background:linear-gradient(135deg,#f28b6b,#c0392b)"></span>`:''}Tomato soup</div></div>`;
 
@@ -329,23 +335,23 @@ const CASES=[
   d:()=>sayDo('piy-genie'),
   sc:()=>desk(term({body:`<div><span class="pr">${PROMPT()}</span> ${typer('piy-genie',.5)}</div><div class="ap" style="--d:1.9s;color:#8b93a6">Starting your genie...</div>`})+kf([ENTER()],1.15))},
  {h:()=>'Your genie is listening',
-  p:()=>'It reads the note from last time and waits. From here you just type in plain words, like texting a friend who codes, and press Enter.',
-  d:()=>WATCH,
-  sc:()=>desk(term({tabs:G,body:agent({lines:[['ban','<b>&#10059;</b> Welcome to Claude Code<br><span>cwd: '+(isW()?'C:\\Users\\you\\piy-projects\\piy-genie':'~/piy-projects/piy-genie')+'</span>',.3],['call','Read(TODO.md)',.8,'Read 14 lines'],['ai','Welcome back! Last time, my-recipes got a search box.',1.3],['ai','What would you like to do today?',1.9]]})}))}
+  p:()=>'It waits for you. Type in plain words, like texting a friend who codes, and press Enter. Not sure where you were? Ask.',
+  d:()=>sayDo('Where were we?'),
+  sc:()=>{const s=say('Where were we?',.9);return desk(term({tabs:G,body:agent({lines:[['ban','<b>&#10059;</b> Welcome to Claude Code<br><span>cwd: '+(isW()?'C:\\Users\\you\\piy-projects\\piy-genie':'~/piy-projects/piy-genie')+'</span>',.3],['me','Where were we?',s.sent],['call','Read(TODO.md)',s.sent+.4,'Read 14 lines'],['ai','Last time, my-recipes got a search box. What would you like to do today?',s.sent+1]],...s})})+s.key)}}
 ]},
 {id:'new',t:'Start a new project',s:'Build something new',steps:[
  {h:()=>'Say what you want to build',
   p:()=>'Give it a short name and one sentence about what it should do. Plain words are perfect.',
-  d:()=>sayDo('Start a new project called my-recipes: ...'),
+  d:()=>DO(`Type <code>Start a new project called my-recipes:</code> <i>and what it's for, then</i> ${keys(ENTER())}`),
   sc:()=>{const s=say(NEWP,.4);return desk(term({tabs:G,body:agent({lines:[['ai','What would you like to do today?'],['me',NEWP,s.sent],['ai','Love it. Setting up my-recipes for you.',s.sent+.5]],...s})})+s.key)}},
  {h:()=>'It makes a folder for it',
   p:()=>'Every project gets its own folder inside piy-projects, next to your genie. You never have to make folders yourself.',
   d:()=>WATCH,
-  sc:()=>desk(term({tabs:G,body:agent({lines:[['me',NEWP],['ai','Love it. Setting up my-recipes for you.'],['call','Bash(mkdir my-recipes)',.5,'Folder made in piy-projects']]})})+files({pos:{l:'50%',t:'20%',w:'45%',h:'56%'},d:.9,title:isW()?'piy-projects':'piy-projects',path:'piy-projects',items:[['piy-aladin','d'],['piy-genie','d'],['piy-sops','d'],['my-recipes','d',1.8,1]]}))},
+  sc:()=>desk(term({tabs:G,body:agent({lines:[['me',NEWP],['ai','Love it. Setting up my-recipes for you.'],['call','Bash(piy-open my-recipes --prompt ...)',.5,'Made the folder, opened it with your request']]})})+files({pos:{l:'50%',t:'20%',w:'45%',h:'56%'},d:.9,title:isW()?'piy-projects':'piy-projects',path:'piy-projects',items:[['piy-aladin','d'],['piy-genie','d'],['piy-sops','d'],['my-recipes','d',1.8,1]]}))},
  {h:()=>isW()?'A new tab opens for it':'A new window opens for it',
-  p:()=>isW()?'The project gets its own Terminal tab with its own agent inside. Your genie tab stays open next to it.':'The project gets its own Terminal window with its own agent inside. Your genie window stays open behind it.',
+  p:()=>(isW()?'The project gets its own Terminal tab, with its own agent inside. Your genie tab stays open next to it.':'The project gets its own Terminal window, with its own agent inside. Your genie window stays open behind it.')+' Your genie passes your request along, so it starts right away.',
   d:()=>WATCH,
-  sc:()=>desk(term({tabs:GR(.5),body:agent({folder:'my-recipes',lines:[['ban','<b>&#10059;</b> Welcome to Claude Code<br><span>cwd: '+(isW()?'C:\\Users\\you\\piy-projects\\my-recipes':'~/piy-projects/my-recipes')+'</span>',1],['ai','I\'m in my-recipes. Building your recipe page now.',1.6]]})}))},
+  sc:()=>desk(term({tabs:GR(.5),body:agent({folder:'my-recipes',lines:[['ban','<b>&#10059;</b> Welcome to Claude Code<br><span>cwd: '+(isW()?'C:\\Users\\you\\piy-projects\\my-recipes':'~/piy-projects/my-recipes')+'</span>',1],['me','A page to save my favourite recipes. Build it, test it, and save it.',1.5],['ai','On it. Building your recipe page now.',2.2]]})}))},
  {h:()=>'It builds and checks its work',
   p:()=>'It writes the files, then opens them in a hidden browser to check they really work. You can grab a coffee.',
   d:()=>WATCH,
@@ -363,15 +369,15 @@ const CASES=[
  {h:()=>'Forgot the name? Ask',
   p:()=>'In your genie, ask for the list. It tells you each project and what it does.',
   d:()=>sayDo('List my projects'),
-  sc:()=>{const s=say('List my projects',.4),t=s.sent;return desk(term({tabs:G,body:agent({lines:[['me','List my projects',t],['call','Bash(ls piy-projects)',t+.4,'4 folders'],['ai','You have 3 projects:',t+.9],['tool','my-recipes: your recipe page',t+1.2],['tool','piy-aladin: the test project from the install',t+1.5],['tool','piy-sops: where your keys are kept locked',t+1.8]],...s})})+s.key)}},
+  sc:()=>{const s=say('List my projects',.4),t=s.sent;return desk(term({tabs:G,body:agent({lines:[['me','List my projects',t],['call','Bash(ls piy-projects)',t+.4,'my-recipes, piy-aladin, piy-genie, piy-sops'],['ai','You have 3 projects:',t+.9],['tool','my-recipes: your recipe page',t+1.2],['tool','piy-aladin: the test project from the install',t+1.5],['tool','piy-sops: where your keys are kept locked',t+1.8]],...s})})+s.key)}},
  {h:()=>'Open it',
   p:()=>`Say open and the name. It opens in a new ${isW()?'tab':'window'}, ready to go.`,
   d:()=>sayDo('Open my-recipes'),
   sc:()=>{const s=say('Open my-recipes',.3);return desk(term({tabs:GR(s.sent+1),body:agent({lines:[['tool','piy-sops: where your keys are kept locked'],['me','Open my-recipes',s.sent],['call','Bash(piy-open my-recipes)',s.sent+.4,isW()?'Opened in a new tab':'Opened in a new window']],...s})})+s.key)}},
  {h:()=>'It remembers where you were',
-  p:()=>'Every project keeps a note from last time. The agent reads it first, so you never start from zero.',
+  p:()=>'Every project keeps a note from last time. Your genie asks the new tab to read it first, so you never start from zero.',
   d:()=>WATCH,
-  sc:()=>desk(term({tabs:GR(),body:agent({folder:'my-recipes',lines:[['call','Read(TODO.md)',.3,'Read 9 lines'],['ai','Welcome back! Last time we finished the search box. Next on the list: photos. Shall we start?',1.9]]})})+note('Note from last time',['Done: search box','Next: add photos','Idea: a print button'],{l:'58%',t:'14%',w:'34%'},.8))},
+  sc:()=>desk(term({tabs:GR(),body:agent({folder:'my-recipes',lines:[['me','Read TODO.md, tell me in two lines where we got to and what\'s next, then wait for me',.2],['call','Read(TODO.md)',.6,'Read 9 lines'],['ai','Welcome back! Last time we finished the search box. Next on the list: photos. Shall we start?',1.9]]})})+note('Note from last time',['Done: search box','Next: add photos','Idea: a print button'],{l:'58%',t:'14%',w:'34%'},.8))},
  {h:()=>'Carry on',
   p:()=>'Answer in your own words. It picks up the work right where you left it.',
   d:()=>sayDo('Yes, add photos'),
@@ -381,19 +387,19 @@ const CASES=[
  {h:()=>'Copy the key from the website',
   p:()=>'Some services (like Replicate or OpenAI) give you a key: a long secret code. On their website, click Copy.',
   d:()=>DO(`Click <b>Copy</b> <i>(or select it and press</i> ${keys(MOD(),'C')}<i>)</i>`),
-  sc:()=>desk(browser({pos:{l:'10%',t:'8%',w:'78%',h:'70%'},url:'replicate.com / account / api-tokens',html:`<h3>API tokens</h3><div style="display:flex;align-items:center;gap:1em;border:1px solid #e3e4e8;border-radius:.6em;padding:.8em 1em;margin-top:1em"><b style="font-size:.9em">My token</b><span style="flex:1;font-family:monospace;color:#777">r8_&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;</span><b class="press" style="--p:1.25s;background:#111;color:#fff;border-radius:.4em;padding:.3em 1em;font-size:.9em">Copy</b></div><div class="ap" style="--d:1.4s;margin-top:.8em;color:var(--green);font-weight:700">${OK} Copied</div>`})+cursor(['55%','85%'],['80%','32%'],.4))},
+  sc:()=>desk(browser({pos:{l:'10%',t:'8%',w:'78%',h:'70%'},url:'replicate.com / account / api-tokens',html:`<h3>API tokens</h3><div style="display:flex;align-items:center;gap:1em;border:1px solid #e3e4e8;border-radius:.6em;padding:.8em 1em;margin-top:1em"><b style="font-size:.9em">My token</b><span style="flex:1;font-family:monospace;color:#777">r8_&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;</span><b class="press tgt" style="--p:1.25s;background:#111;color:#fff;border-radius:.4em;padding:.3em 1em;font-size:.9em">Copy</b></div><div class="ap" style="--d:1.4s;margin-top:.8em;color:var(--green);font-weight:700">${OK} Copied</div>`})+cursor(['55%','85%'],['80%','32%'],.4,'.tgt'))},
  {h:()=>'Tell your genie',
   p:()=>'Say which key it is. Never paste the key into the chat: the genie opens a separate little window for that.',
   d:()=>sayDo('Save my Replicate key'),
-  sc:()=>{const s=say('Save my Replicate key',.3);return desk(term({tabs:GR(),body:agent({folder:'my-recipes',lines:[['me','Save my Replicate key',s.sent],['call','Bash(piy-sops set REPLICATE_API_TOKEN)',s.sent+.5,'A window opened on your screen'],['ai','Paste your key into that window, not here in the chat.',s.sent+1]],...s})})+s.key)}},
+  sc:()=>{const s=say('Save my Replicate key',.3);return desk(term({tabs:GR(),body:agent({folder:'my-recipes',lines:[['me','Save my Replicate key',s.sent],['call','Bash(piy-sops set replicate)',s.sent+.5,'A window opened on your screen'],['ai','Paste your key into that window, not here in the chat.',s.sent+1]],...s})})+s.key)}},
  {h:()=>'Paste it in the little window',
   p:()=>'Paste with the keyboard, then click Save. The key shows only as dots. The agent never sees it.',
   d:()=>DO(`${keys(MOD(),'V')} <i>then click</i> <b>Save</b>`),
-  sc:()=>desk(term({tabs:GR(),body:agent({folder:'my-recipes',lines:[['me','Save my Replicate key'],['call','Bash(piy-sops set REPLICATE_API_TOKEN)',null,'A window opened on your screen'],['ai','Paste your key into that window, not here in the chat.']]})})+keydlg({d:.2,paste:1.4,save:3.1,g:3.5})+kf([MOD(),'V'],.9)+cursor(['80%','80%'],isW()?['52.5%','58%']:['59%','59%'],2.3))},
- {h:()=>'Locked away',
+  sc:()=>desk(term({tabs:GR(),body:agent({folder:'my-recipes',lines:[['me','Save my Replicate key'],['call','Bash(piy-sops set replicate)',null,'A window opened on your screen'],['ai','Paste your key into that window, not here in the chat.']]})})+keydlg({d:.2,paste:1.4,save:3.1})+kf([MOD(),'V'],.9,1)+cursor(['80%','80%'],['50%','50%'],2.3,'.keydlg .press'))},
+ {h:()=>'Saved and locked away',
   p:()=>'The key is now locked in your key store, and your projects can use it. If you ever paste a key into the chat by mistake, just tell the genie.',
-  d:()=>WATCH,
-  sc:()=>desk(term({tabs:GR(),body:agent({folder:'my-recipes',lines:[['me','Save my Replicate key'],['call','Bash(piy-sops set REPLICATE_API_TOKEN)',null,'Saved and locked'],['ai',"Your key is locked away. I never saw it, and it isn't in this chat.",.4]]})})+badge('&#128274; Locked in your key store',{l:'52%',t:'18%'},1)+note('Never paste a key into the chat',['Did it by accident? Say:','"I pasted a key by mistake"'],{l:'52%',t:'34%',w:'40%'},1.7,1))}
+  d:()=>DO('Click <b>OK</b> in the small window'),
+  sc:()=>desk(savedNote(.2,2)+cursor(['70%','80%'],['50%','50%'],.9,'.okbtn')+term({tabs:GR(),body:agent({folder:'my-recipes',lines:[['me','Save my Replicate key'],['call','Bash(piy-sops set replicate)',null,'Saved and locked'],['ai',"Your key is locked away. I never saw it, and it isn't in this chat.",2.2]]})})+badge('&#128274; Locked in your key store',{l:'52%',t:'18%'},2.4)+note('Never paste a key into the chat',['Did it by accident? Say:','"I pasted a key by mistake"'],{l:'52%',t:'34%',w:'40%'},3,1))}
 ]},
 {id:'explain',t:'Ask it to explain',s:'Get a picture page',steps:[
  {h:()=>'Ask for a page',
@@ -419,9 +425,9 @@ const CASES=[
   d:()=>WATCH,
   sc:()=>desk(term({tabs:GR(),body:agent({folder:'my-recipes',lines:[['call','Write(TODO.md)',null,'Note for next time'],['call','Bash(git commit &amp;&amp; git push)',.4,'Saved to GitHub'],['ai','All saved. See you next time!',.9]]})})+badge(OK+' Saved to GitHub',{l:'56%',t:'22%'},1.3))},
  {h:()=>'Close the window',
-  p:()=>'Now you can close the terminal. Next time, start again with "Open your genie".',
+  p:()=>`Now you can close the terminal. If it asks, click ${isW()?'Close all':'Terminate'}. Next time, start again with "Open your genie".`,
   d:()=>DO(isW()?'Click the <b>&#10005;</b> in the top right corner':'Click the red dot in the top left corner'),
-  sc:()=>desk(term({tabs:GR(),g:1.4,body:agent({folder:'my-recipes',lines:[['ai','All saved. See you next time!']]})})+cursor(['50%','60%'],isW()?['69.3%','11.2%']:['7.6%','10.4%'],.3))}
+  sc:()=>desk(term({tabs:GR(),g:1.4,body:agent({folder:'my-recipes',lines:[['ai','All saved. See you next time!']]})})+cursor(['50%','60%'],['50%','10%'],.3,isW()?'.term .ctl span:last-child':'.term .lights i:first-child'))}
 ]},
 {id:'sheet',t:'Copy-ready phrases',s:'Things you can say'}
 ];
@@ -449,18 +455,29 @@ function runTypers(root){
  for(const el of root.querySelectorAll('[data-type]')){
   const s=el.dataset.type,at=+el.dataset.at*1000,cl=el.dataset.clear;
   if(reduce){el.textContent=cl!=null?'':s;continue}
-  for(let i=1;i<=s.length;i++)timers.push(setTimeout(()=>el.textContent=s.slice(0,i),at+i*40));
+  for(let i=1;i<=s.length;i++)timers.push(setTimeout(()=>el.textContent=s.slice(0,i),at+i*55));
   if(cl!=null)timers.push(setTimeout(()=>el.textContent='',+cl*1000));
  }
 }
+function aim(root){
+ /* put each pointer's end point on the middle of its target (offsets ignore pop-in animations) */
+ for(const cur of root.querySelectorAll('.cur[data-target]')){
+  const area=cur.closest('.area'),all=area.querySelectorAll(cur.dataset.target),el=all[all.length-1];
+  if(!el)continue;
+  let x=el.offsetWidth/2,y=el.offsetHeight/2,n=el;
+  while(n&&n!==area){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent}
+  cur.style.setProperty('--x',x+'px');cur.style.setProperty('--y',y+'px');
+ }
+}
 function show(c,s){
+ const had=document.activeElement&&document.activeElement.id;
  ci=c;si=s;
  [...menu.querySelectorAll('.case')].forEach((b,i)=>b.setAttribute('aria-current',i===c));
  const C=CASES[c];
  if(C.id==='sheet'){
   timers.forEach(clearTimeout);
   view.innerHTML=`<div class="sheet"><h2>Things you can say</h2><p>Tap one to copy it, then paste it into your genie. Change the words to fit what you want.</p><div class="chips">${PHRASES.map(([k,p])=>`<button class="chip" data-p="${esc(p)}"><small>${k}</small><span>${p}</span><em>Copy</em></button>`).join('')}</div>
-  <div class="promo"><p><b>Want to get better at this?</b> Prompt It Yourself teaches people who don't code to build with their AI agent: short animated lessons and a weekly live AMA.</p><a href="https://promptityourself.com/courses/?utm_source=piylamp&amp;utm_medium=referral&amp;utm_campaign=project">See the courses</a></div>
+  <div class="promo"><p><b>Want to get better at this?</b> Prompt It Yourself teaches people who don't code to build with their AI agent: short animated lessons and a weekly live Q&amp;A.</p><a href="https://promptityourself.com/courses/?utm_source=piylamp&amp;utm_medium=referral&amp;utm_campaign=project">See the courses</a></div>
   <div class="nav"><button class="ghost" id="back">&larr; Back</button><span class="dots"></span><button id="again">Start again</button></div></div>`;
   for(const b of view.querySelectorAll('.chip'))b.onclick=async()=>{const e=b.querySelector('em');try{await navigator.clipboard.writeText(b.dataset.p);e.textContent='Copied'}catch(_){e.textContent='Select and copy it'}setTimeout(()=>e.textContent='Copy',1500)};
   $('back').onclick=()=>show(c-1,CASES[c-1].steps.length-1);$('again').onclick=()=>show(0,0);
@@ -468,9 +485,11 @@ function show(c,s){
  }
  const st=C.steps[s],last=s===C.steps.length-1,nextC=CASES[c+1];
  {let n=s;for(let i=0;i<c;i++)n+=CASES[i].steps.length;USE.left=Math.max(55,93-Math.round(n*1.4));USE.hour=4+n;USE.week=12+Math.floor(n/3);}
- const band=`<div class="band"><div><div class="k">${C.t} &middot; step ${s+1} of ${C.steps.length}</div><h2>${st.h()}</h2><p>${st.p()}</p></div><div class="do">${st.d()}</div></div>`;
+ const band=`<div class="band" aria-live="polite"><div><div class="k">${C.t} &middot; step ${s+1} of ${C.steps.length}</div><h2>${st.h()}</h2><p>${st.p()}</p></div><div class="do">${st.d()}</div></div>`;
  view.innerHTML=`<div id="scr">${st.sc().replace('<!--BAND-->',band)}</div><div class="nav"><button class="ghost" id="prev" aria-label="Previous step"${c===0&&s===0?' disabled':''}>&larr;</button><button class="ghost" id="replay" aria-label="Play this step again">&#8635; <span>Play again</span></button><div class="dots">${C.steps.map((_,i)=>`<button aria-label="Step ${i+1}"${i===s?' aria-current="true"':''}></button>`).join('')}</div><button id="next">${last?`Next: ${nextC.t} &rarr;`:'Next &rarr;'}</button></div>`;
  runTypers(view);
+ aim(view);
+ if(had&&$(had))$(had).focus();
  $('prev').onclick=back;$('next').onclick=fwd;$('replay').onclick=()=>show(ci,si);
  [...view.querySelectorAll('.dots button')].forEach((b,i)=>b.onclick=()=>show(c,i));
  let x0=null;const scr=$('scr');
@@ -479,7 +498,7 @@ function show(c,s){
 }
 function fwd(){const C=CASES[ci];if(C.steps&&si<C.steps.length-1)show(ci,si+1);else if(ci<CASES.length-1)show(ci+1,0)}
 function back(){if(si>0)show(ci,si-1);else if(ci>0){const P=CASES[ci-1];show(ci-1,P.steps?P.steps.length-1:0)}}
-addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')fwd();if(e.key==='ArrowLeft')back()});
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||$('impdlg').open)return;if(e.key==='ArrowRight')fwd();if(e.key==='ArrowLeft')back()});
 function setOS(o){os=o;$('os-win').setAttribute('aria-pressed',o==='win');$('os-mac').setAttribute('aria-pressed',o==='mac');show(ci,si)}
 $('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
 addEventListener('fullscreenchange',()=>$('fs').innerHTML=document.fullscreenElement?'&#10005; Exit full screen':'&#9974; Full screen');

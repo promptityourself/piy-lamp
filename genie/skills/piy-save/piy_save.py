@@ -11,6 +11,7 @@ Run it from the project folder (the folder being saved):
 It never prints a key value. Exit code 0 = fine, anything else = read the output.
 Test hook: PIY_SAVE_GH replaces the `gh` command (a stand-in for GitHub).
 """
+import datetime
 import os
 import re
 import shlex
@@ -287,8 +288,9 @@ def scan_unuploaded_history(p):
     """Keys inside save points that would be uploaded now."""
     if not own_git(p) or git("rev-parse", "--verify", "-q", "HEAD", cwd=p).returncode:
         return []
-    rng = ["@{u}..HEAD"] if git("rev-parse", "--verify", "-q", "@{u}", cwd=p).returncode == 0 else ["HEAD"]
-    log = git("log", "-p", "--no-color", "--no-ext-diff", "--format=@@commit %h", *rng, cwd=p).stdout
+    # Only save points that exist on no remote (never uploaded anywhere).
+    log = git("log", "-p", "--no-color", "--no-ext-diff", "--format=@@commit %h", "HEAD", "--not", "--remotes",
+              cwd=p).stdout
     hits, commit = set(), "?"
     for line in log.splitlines():
         if line.startswith("@@commit "):
@@ -419,13 +421,17 @@ def cmd_save(messages, local=False):
     if scan_unuploaded_history(p):
         # The files are clean now, but a save point that never left this computer still
         # holds a key. Merge those save points into one: every file stays as it is.
-        upstream = git("rev-parse", "--verify", "-q", "@{u}", cwd=p).returncode == 0
-        count = git("rev-list", "--count", "@{u}..HEAD" if upstream else "HEAD", cwd=p).stdout.strip()
-        if upstream:
-            git("reset", "-q", "--soft", "@{u}", cwd=p, check=True)
+        local = git("rev-list", "--reverse", "HEAD", "--not", "--remotes", cwd=p).stdout.split()
+        stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        # A local backup of the old save points (never uploaded: Git doesn't push this name).
+        git("update-ref", f"refs/piy-save/backup-{stamp}", "HEAD", cwd=p, check=True)
+        parent = git("rev-parse", "--verify", "-q", f"{local[0]}^", cwd=p)
+        if parent.returncode == 0:
+            git("reset", "-q", "--soft", parent.stdout.strip(), cwd=p, check=True)
         else:
             git("update-ref", "-d", "HEAD", cwd=p, check=True)
-        out(f"key taken out: merged {count} save points that were not uploaded yet into one")
+        out(f"key taken out: merged {len(local)} save points that were not uploaded yet into one "
+            "(uploaded save points stay as they are)")
     git("add", "-A", cwd=p, check=True)
     if git("diff", "--cached", "--quiet", cwd=p).returncode:
         args = []

@@ -106,3 +106,23 @@ OK except GitHub copies and plugins (not made in a throwaway folder); uninstall 
 | G1 | Ubuntu inside Windows (WSL), Claude Code | Same as C and D; popups through zenity; tabs through Windows Terminal | |
 | G2 | Codex on Windows | Rules in Codex's rules file; extras shown as SKIPPED; aladin's Claude-only checks skipped | |
 | G3 | Mac | Not testable yet: say so in the video | |
+
+## Review round, 2026-12-26 (three outside reviewers)
+
+- **Sandbox rehearsal** (a pretend Windows student, real download from GitHub, PIY_HOME sandbox):
+  fresh install, update and uninstall all ran; the user's own text survived each. Found and
+  fixed: UTF-16 and BOM profiles, BOM in Claude settings, plain-text PATH, uninstall removing a
+  PATH entry it didn't add, the tab dropping its first message on continue, files a newer
+  piy-lamp dropped staying behind, the old agent's rules block staying, repeated log lines.
+- **Code review**: fixed the automatic-update channel (updates now only when asked, after the
+  web-chat check), tied the download to the install file being followed (`--expect-install-sha`),
+  Linux `.profile` safe for plain sh, `$PROFILE` path with accented user names, curly quotes in
+  tab prompts, WSL `;`, own status line and own skills left alone, damaged markers refused,
+  fingerprint paths limited to the three folders, piy-save never rewrites uploaded history (and
+  keeps a local backup), key-tool test shortcuts only in tests.
+- **Web chat + welcome page**: web-chat section now complete and honest (what can't be checked,
+  everything installed and changed, auto mode set back on uninstall); new web-chat question;
+  welcome steps match what really happens (new tabs get a first message), key window stays,
+  pointer aims at real buttons, bigger terminal text, screen readers hear only the notes.
+- All of it is guarded by `tests/test_review_fixes.py`. Not yet re-checked by a real second
+  Windows user, a Mac, Linux or WSL.

@@ -108,10 +108,15 @@ def full_name(short):
 
 # ---------- the locked file ----------
 
+def test_env(name):
+    """Test shortcuts (skip the windows) work only in the test suite, never for an agent."""
+    return os.environ.get(name) if os.environ.get("PIY_SOPS_TESTING") == "1" else None
+
+
 def run(cmd, input_text=None, check=True):
     env = dict(os.environ, SOPS_AGE_KEY_FILE=str(master_key_file()))
     result = subprocess.run(
-        cmd, input=input_text, capture_output=True, text=True, encoding="utf-8", env=env
+        cmd, input=input_text, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env
     )
     if check and result.returncode != 0:
         # sops/age errors never contain key values, but keep it short anyway.
@@ -247,7 +252,7 @@ Add-Type -AssemblyName System.Windows.Forms
 
 
 def popup_available():
-    if os.environ.get("PIY_SOPS_POPUP_ANSWER") is not None:  # tests
+    if test_env("PIY_SOPS_POPUP_ANSWER") is not None:  # tests
         return True
     if sys.platform in ("win32", "darwin"):
         return True
@@ -279,7 +284,7 @@ def _linux(zenity_args, kdialog_args):
 
 def popup_ask(title, message):
     """A small window with a hidden text box. Returns the text, or "" if cancelled."""
-    answer = os.environ.get("PIY_SOPS_POPUP_ANSWER")
+    answer = test_env("PIY_SOPS_POPUP_ANSWER")
     if answer is not None:  # tests
         return answer
     if sys.platform == "win32":
@@ -298,7 +303,7 @@ def popup_ask(title, message):
 
 def popup_show_file(title, message, path):
     """A small window showing a file's text, so it can be copied."""
-    if os.environ.get("PIY_SOPS_POPUP_ANSWER") is not None:  # tests
+    if test_env("PIY_SOPS_POPUP_ANSWER") is not None:  # tests
         return
     if sys.platform == "win32":
         _powershell(WIN_SHOW, PIY_T=title, PIY_M=message, PIY_F=str(path))
@@ -313,7 +318,7 @@ def popup_show_file(title, message, path):
 
 def popup_note(title, message):
     """A small window with a short message and an OK button."""
-    record = os.environ.get("PIY_SOPS_NOTE_RECORD")
+    record = test_env("PIY_SOPS_NOTE_RECORD")
     if record:  # tests
         with open(record, "a", encoding="utf-8") as f:
             f.write(message + "\n")
@@ -330,7 +335,7 @@ def popup_note(title, message):
 def start_in_background(args):
     """Run piy-sops <args> on its own, so the window stays open after the agent's command ends."""
     command = [sys.executable, str(Path(__file__).resolve()), *args]
-    if os.environ.get("PIY_SOPS_NO_BACKGROUND"):  # tests: run it right here
+    if test_env("PIY_SOPS_NO_BACKGROUND"):  # tests: run it right here
         return subprocess.run(command).returncode
     quiet = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                  close_fds=True)
@@ -399,6 +404,10 @@ def cmd_popup_key(name):
 def cmd_type_key(name):
     """The terminal way, for computers where no window can open."""
     name = full_name(name)
+    if not sys.stdin.isatty() and os.environ.get("PIY_SOPS_TESTING") != "1":
+        # A key piped in from a command would sit in that command line or in a chat log.
+        print("type-key works only when the user types in their own terminal window.")
+        return 1
     print(f"Saving {name}. What you type stays hidden. Paste with right-click or Ctrl+V.")
     value = ask_hidden("Key: ").strip()
     if not value:

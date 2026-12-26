@@ -27,7 +27,8 @@ SETTINGS = PROJECTS / "piy-genie" / "piy-genie.json"
 NAME = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 # Settings an agent sets for itself; a new tab must not inherit them, or the
 # agent there thinks it runs inside another agent.
-AGENT_VARS = re.compile(r"^(CLAUDECODE|CLAUDE_CODE_.*|CLAUDE_AGENT_.*|CODEX_.*|MISE_SHELL|__MISE_.*)$", re.I)
+AGENT_VARS = re.compile(r"^(CLAUDECODE|CLAUDE_CODE_(ENTRYPOINT|SSE_PORT|SESSION_.*|AGENT_.*|CHILD_.*)|"
+                        r"CLAUDE_AGENT_.*|CODEX_(SANDBOX.*|SESSION.*|THREAD.*|MANAGED.*)|MISE_SHELL|__MISE_.*)$", re.I)
 
 
 def problem_with(name):
@@ -63,16 +64,22 @@ def has_claude_conversation(folder):
 
 def agent_command(name, folder, prompt):
     s = settings()
-    use_continue = s.get("agent") == "claude" and s.get("continue") and has_claude_conversation(folder)
+    # A first message means a fresh start (continuing an old conversation would drop it).
+    use_continue = (not prompt and s.get("agent") == "claude" and s.get("continue")
+                    and has_claude_conversation(folder))
     command = (s["continue"] if use_continue else s["new"]).replace("{name}", name)
-    if prompt and not use_continue:
+    if prompt:
         command += " " + quote(prompt)
     return command
 
 
 def quote(text):
+    text = " ".join(text.split())  # one line: a line break would end the command
     if sys.platform == "win32":
-        return "'" + text.replace("'", "''") + "'"  # PowerShell
+        # PowerShell treats the curly quotes as quote marks too: double every kind.
+        for q in ("'", "\u2018", "\u2019", "\u201a", "\u201b"):
+            text = text.replace(q, q + q)
+        return "'" + text + "'"
     return shlex.quote(text)
 
 
@@ -128,7 +135,7 @@ def launch(folder, name, command):
         return "opened a new Terminal window"
     if in_wsl() and shutil.which("wt.exe"):
         subprocess.Popen(["wt.exe", "-w", "0", "new-tab", "--title", name, "wsl.exe", "--cd", str(folder),
-                          "--", "bash", "-lic", f"{command}; exec bash"], env=env)
+                          "--", "bash", "-lic", f"{command} \\; exec bash"], env=env)
         return "opened a new tab"
     bash_line = ["bash", "-lic", posix_line]
     for args in (["gnome-terminal", "--tab", "--title", name, "--"],
@@ -168,6 +175,9 @@ def cmd_open(name, prompt=None):
 
 def cmd_start(name):
     """Runs the agent in this terminal, in the project's folder (the piy-genie command uses it)."""
+    if problem_with(name):
+        print(problem_with(name))
+        return 1
     folder = PROJECTS / name
     if not folder.is_dir():
         print(f"There's no project called '{name}' in {PROJECTS}.")

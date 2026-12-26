@@ -4,7 +4,8 @@ The agent following INSTALL.md runs these. Every command is safe to run again.
 
   python piy_setup.py status                     installed already? prints "install" or "update"
   python piy_setup.py plan                       what the install will add or change, in plain words
-  python piy_setup.py copy-from <piy-lamp-dir>   check fingerprints, copy into piy-genie and piy-sops
+  python piy_setup.py copy-from <piy-lamp-dir> [--expect-install-sha <sha256 of the INSTALL.md you follow>]
+                                                 check fingerprints, copy into piy-genie and piy-sops
   python piy_setup.py aladin <piy-lamp-dir>      make the piy-aladin demo project (update: its checklist)
   python piy_setup.py init <agent> [--new "<cmd>"] [--continue "<cmd>"]
                                                  remember which agent the user has (claude, codex, ...)
@@ -56,11 +57,48 @@ def say(line=""):
     print(line, flush=True)
 
 
-def log(line):
+def read_text(path):
+    """A text file's content plus how it was stored, so it can be written back the same way.
+
+    PowerShell 5.1 saves profiles as UTF-16 or UTF-8 with a BOM; editors may use CRLF. Rewriting
+    them as plain UTF-8 would break accented text, so the original format is kept.
+    """
+    raw = path.read_bytes()
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        enc = "utf-16"
+    elif raw.startswith(b"\xef\xbb\xbf"):
+        enc = "utf-8-sig"
+    else:
+        enc = "utf-8"
+        try:
+            raw.decode("utf-8")
+        except UnicodeDecodeError:
+            import locale
+            enc = locale.getpreferredencoding(False)
+    text = raw.decode(enc, errors="replace")
+    newline = "\r\n" if "\r\n" in text else "\n"
+    return text.replace("\r\n", "\n"), (enc, newline)
+
+
+def write_text(path, text, how=None):
+    if how is None:  # a new file
+        how = ("utf-8-sig", "\r\n") if path.suffix.lower() == ".ps1" else ("utf-8", "\n")
+    enc, newline = how
+    path.write_bytes(text.replace("\n", newline).encode(enc))
+
+
+def read_json(path):
+    text, how = read_text(path)
+    return json.loads(text), how
+
+
+def log(line, once=False):
     LOG.parent.mkdir(parents=True, exist_ok=True)
     if not LOG.exists():
         LOG.write_text("# piy-genie install log\n\nWhat piy-lamp installed and changed on this computer.\n\n",
                        encoding="utf-8")
+    if once and f": {line}\n" in LOG.read_text(encoding="utf-8"):
+        return  # already noted, and nothing new happened
     stamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     with LOG.open("a", encoding="utf-8") as f:
         f.write(f"- {stamp}: {line}\n")
@@ -68,9 +106,14 @@ def log(line):
 
 def load_settings():
     try:
-        return json.loads(SETTINGS.read_text(encoding="utf-8"))
+        return read_json(SETTINGS)[0]
     except (OSError, ValueError):
         return {}
+
+
+def save_settings(data):
+    SETTINGS.parent.mkdir(parents=True, exist_ok=True)
+    SETTINGS.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
 def today():
@@ -85,6 +128,20 @@ def backup(path):
             shutil.copy2(path, copy)
 
 
+class BrokenMarkers(ValueError):
+    pass
+
+
+def check_markers(text, start, end, path):
+    s, e = text.count(start), text.count(end)
+    if (s, e) == (0, 0) or (s, e) == (1, 1) and text.index(start) < text.index(end):
+        return
+    raise BrokenMarkers(
+        f"{path} has a damaged piy-lamp block (the lines '{start}' and '{end}' should each appear "
+        "once, in that order). Nothing was changed, so none of the user's own text is lost. "
+        "Show the user that part of the file, fix the marker lines with their OK, then run this again.")
+
+
 def replace_block(text, block, start, end):
     """Put block between the markers, replacing an old block, or add it at the end."""
     new = f"{start}\n{block.strip()}\n{end}"
@@ -96,12 +153,13 @@ def replace_block(text, block, start, end):
 
 def write_block(path, block, start, end):
     path.parent.mkdir(parents=True, exist_ok=True)
-    old = path.read_text(encoding="utf-8-sig") if path.exists() else ""
+    old, how = read_text(path) if path.exists() else ("", None)
+    check_markers(old, start, end, path)
     new = replace_block(old, block, start, end)
     if new != old:
         if old and start not in old:
             backup(path)
-        path.write_text(new, encoding="utf-8")
+        write_text(path, new, how)
         log(f"Wrote the piy-lamp block in {path}")
         return True
     return False
@@ -123,6 +181,7 @@ def copy_file(src, dst):
 
 FOLDERS = ("genie", "sops", "aladin")
 HUB_NOTES = ("genie/AGENTS.md", "genie/CLAUDE.md", "genie/.gitignore")
+MANIFEST = HUB / "tools" / "piy-lamp-files.txt"  # what piy-lamp placed last time
 
 
 def verified_files(src):
@@ -141,52 +200,86 @@ def verified_files(src):
     if extra:
         raise ValueError("the download has files that aren't in the fingerprint list: " + ", ".join(extra))
     files = {}
+    for rel in rows:
+        parts = rel.split("/")
+        if rel.startswith("/") or ":" in rel or "\\" in rel or ".." in parts or parts[0] not in FOLDERS:
+            raise ValueError(f"the fingerprint list has a path that isn't allowed: {rel}")
     for rel, digest in rows.items():
         f = src / rel
-        if not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest() != digest:
+        if f.is_symlink() or not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest() != digest:
             raise ValueError(f"{rel} is missing or doesn't match its fingerprint")
         files[rel] = f
     return files
 
 
-def cmd_copy_from(source):
+def same_install_file(src, expect):
+    """The download's INSTALL.md must be the very file the agent follows (and the user checked)."""
+    if not expect:
+        return True
+    return hashlib.sha256((src / "INSTALL.md").read_bytes()).hexdigest() == expect.lower()
+
+
+def cmd_copy_from(source, expect=None):
     src = Path(source).resolve()
     if not (src / "INSTALL.md").exists() or not (src / "genie").is_dir():
         say(f"That isn't a piy-lamp folder: {src}")
+        return 1
+    if not same_install_file(src, expect):
+        say("STOP: nothing was copied, because the download's INSTALL.md is not the file you are "
+            "following. Download both again, a few minutes apart if piy-lamp just changed.")
         return 1
     try:
         files = verified_files(src)
     except ValueError as problem:
         say(f"STOP: nothing was copied, because {problem}.")
         return 1
+    changed, placed = [], []
     for rel, f in files.items():
         top, _, rest = rel.partition("/")
         if top == "genie":
-            # piy-lamp's own files are replaced; the hub's own notes only made when missing.
             target = HUB / rest
-            if rel in HUB_NOTES and target.exists():
-                continue
         elif top == "sops":
-            # The key safe: the tool is replaced, the locked keys file is never touched.
             target = SOPS / rest
-            if target.name == "keys.sops.json" or (target.name == ".gitignore" and target.exists()):
-                continue
+            if target.name == "keys.sops.json":
+                continue  # the locked keys file is never touched
         else:
             continue  # aladin/ is copied by cmd_aladin
-        copy_file(f, target)
+        placed.append(target.relative_to(HOME).as_posix())  # never cleaned up as "dropped"
+        if target.exists() and (rel in HUB_NOTES or rel == "sops/.gitignore"):
+            continue  # the hub's own notes are only made when missing, then they are the user's
+        if not target.exists() or target.read_bytes() != f.read_bytes():
+            changed.append(rel)
+            copy_file(f, target)
+    # Files an older piy-lamp put here but the new one no longer has.
+    old = MANIFEST.read_text(encoding="utf-8").split() if MANIFEST.exists() else []
+    for gone in sorted(set(old) - set(placed)):
+        path = HOME / gone
+        if path.is_file():
+            path.unlink()
+            changed.append(f"{gone} (removed: no longer part of piy-lamp)")
+    MANIFEST.parent.mkdir(parents=True, exist_ok=True)
+    MANIFEST.write_text("\n".join(sorted(placed)) + "\n", encoding="utf-8")
     if not WINDOWS:
         (SOPS / "bin" / "piy-sops").chmod(0o755)
     (HUB / "explained").mkdir(exist_ok=True)
-    log(f"Copied piy-lamp's files into {HUB} and {SOPS}")
-    say(f"Copied piy-lamp's files into {HUB} and {SOPS}.")
+    if changed:
+        log(f"Copied piy-lamp's files into {HUB} and {SOPS}: " + ", ".join(changed))
+        say(f"Copied piy-lamp's files into {HUB} and {SOPS}. Changed:")
+        for rel in changed:
+            say(f"- {rel}")
+    else:
+        say("piy-lamp's files are already up to date: nothing changed.")
     return 0
 
 
 # ---------- piy-aladin ----------
 
-def cmd_aladin(source):
+def cmd_aladin(source, expect=None):
     """Copies the demo project: everything on a fresh install, only its checklist on an update."""
     src = Path(source).resolve()
+    if not same_install_file(src, expect):
+        say("STOP: nothing was copied, because the download's INSTALL.md is not the file you are following.")
+        return 1
     try:
         files = verified_files(src)
     except ValueError as problem:
@@ -213,9 +306,10 @@ def cmd_init(agent, new=None, cont=None):
     data["new"] = new or (data.get("new") if same else None) or known.get("new") or agent
     data["continue"] = cont if cont is not None else (
         (data.get("continue") if same else None) or known.get("continue", ""))
-    SETTINGS.parent.mkdir(parents=True, exist_ok=True)
-    SETTINGS.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    log(f"Agent: {agent} (starts with: {data['new']})")
+    if not same:
+        data.pop("rules_file", None)  # the old agent's own rules file isn't this agent's
+    save_settings(data)
+    log(f"Agent: {agent} (starts with: {data['new']})", once=True)
     say(f"piy-genie will start {agent} with: {data['new']}")
     return 0
 
@@ -239,11 +333,19 @@ def cmd_rules(explicit=None):
             "--file <path to the agent's rules file for all projects>.")
         return 1
     rules = (HUB / "rules.md").read_text(encoding="utf-8")
+    data = load_settings()
     if explicit:
-        data = load_settings()
         data["rules_file"] = str(target)
-        SETTINGS.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    changed = write_block(target, rules, START, END)
+    before = data.get("rules_written")
+    if before and Path(before) != target and remove_block(Path(before), START, END):
+        log(f"Took the piy-lamp block out of {before} (the rules now live in {target})")
+    data["rules_written"] = str(target)
+    save_settings(data)
+    try:
+        changed = write_block(target, rules, START, END)
+    except BrokenMarkers as problem:
+        say(f"STOP: {problem}")
+        return 1
     say(f"Rules {'written to' if changed else 'already up to date in'} {target}")
     return 0
 
@@ -257,8 +359,9 @@ def powershell_profiles():
     for exe in ("powershell.exe", "pwsh.exe"):
         if not shutil.which(exe):
             continue
-        r = subprocess.run([exe, "-NoProfile", "-Command", "$PROFILE.CurrentUserCurrentHost"],
-                           capture_output=True, text=True)
+        r = subprocess.run([exe, "-NoProfile", "-Command",
+                            "[Console]::OutputEncoding=[Text.Encoding]::UTF8; $PROFILE.CurrentUserCurrentHost"],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode == 0 and r.stdout.strip():
             found.append(Path(r.stdout.strip()))
     return found or [HOME / "Documents" / "WindowsPowerShell" / "Microsoft.PowerShell_profile.ps1"]
@@ -277,8 +380,11 @@ def add_to_windows_path(folders):
         parts = [p for p in current.split(";") if p]
         lowered = {os.path.expandvars(p).rstrip("\\").lower() for p in parts}
         added = [f for f in folders if os.path.expandvars(f).rstrip("\\").lower() not in lowered]
+        if kind == winreg.REG_SZ:
+            # A plain-text PATH (setx writes one) never expands %NAMES%: write the real folders.
+            added = [os.path.expandvars(f) for f in added]
         if added:
-            winreg.SetValueEx(key, "Path", 0, winreg.REG_EXPAND_SZ if kind != winreg.REG_SZ else kind,
+            winreg.SetValueEx(key, "Path", 0, kind if kind == winreg.REG_SZ else winreg.REG_EXPAND_SZ,
                               ";".join(added + parts))
             ctypes.windll.user32.SendMessageTimeoutW(0xFFFF, 0x1A, 0, "Environment", 2, 5000, None)
     return added
@@ -290,6 +396,11 @@ PS_BLOCK = r"""
 # piy-genie: reopen your home base with your agent. piy-open: open a project in a new tab.
 function piy-genie { Set-Location -LiteralPath "$HOME\piy-projects\piy-genie"; python "$HOME\piy-projects\piy-genie\tools\piy_open.py" start piy-genie }
 function piy-open { python "$HOME\piy-projects\piy-genie\tools\piy_open.py" open @args }
+"""
+
+SH_PATH_BLOCK = """
+# piy-genie: the tools piy-lamp set up (plain sh, so login scripts can read it).
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$HOME/piy-projects/piy-sops/bin:$PATH"
 """
 
 SH_BLOCK = """
@@ -315,15 +426,24 @@ def cmd_shell():
     if WINDOWS and not SANDBOX:
         added = add_to_windows_path(PATH_FOLDERS)
         if added:
+            data = load_settings()
+            data["path_added"] = sorted(set(data.get("path_added", []) + added))
+            save_settings(data)
             log("Added to PATH: " + ", ".join(added))
             say("Added to PATH: " + ", ".join(added))
         # Windows blocks profile scripts until this is set (for this user only, no admin needed).
         subprocess.run(["powershell.exe", "-NoProfile", "-Command",
                         "if ((Get-ExecutionPolicy -Scope CurrentUser) -in 'Undefined','Restricted') "
                         "{ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force }"])
-    block = PS_BLOCK if WINDOWS else SH_BLOCK
     for f in shell_files():
-        changed = write_block(f, block, SH_START, SH_END)
+        # Login files (.profile, .zprofile) may be read by plain sh, which can't parse the
+        # piy-genie() function names: they only get the PATH line.
+        block = PS_BLOCK if WINDOWS else SH_PATH_BLOCK if f.name in (".profile", ".zprofile") else SH_BLOCK
+        try:
+            changed = write_block(f, block, SH_START, SH_END)
+        except BrokenMarkers as problem:
+            say(f"STOP: {problem}")
+            return 1
         say(f"{'Wrote' if changed else 'Already up to date:'} {f}")
     say("New terminals know piy-genie and piy-open. Close this terminal and open a new one to use them.")
     return 0
@@ -333,20 +453,29 @@ def cmd_shell():
 
 def cmd_claude_extras():
     claude = HOME / ".claude"
+    kept = []
     for skill in ("piy-save", "piy-sops"):
+        target = claude / "skills" / skill
+        if (target / "SKILL.md").exists() and not ours_skill(target):
+            kept.append(skill)  # the user's own skill with the same name: leave it
+            continue
         for f in (HUB / "skills" / skill).iterdir():
             if f.is_file():
-                copy_file(f, claude / "skills" / skill / f.name)
+                copy_file(f, target / f.name)
+    if kept:
+        say("Kept your own Claude skill(s) with the same name: " + ", ".join(kept)
+            + ". piy-genie's versions stay in piy-genie/skills.")
     settings_file = claude / "settings.json"
     try:
-        data = json.loads(settings_file.read_text(encoding="utf-8")) if settings_file.exists() else {}
+        data, how = read_json(settings_file) if settings_file.exists() else ({}, None)
     except ValueError:
-        say(f"{settings_file} isn't readable, so the status line was not set.")
+        say(f"{settings_file} isn't valid JSON, so the status line and auto mode were not set. "
+            "Fix or remove the broken part of that file, then run this again.")
         return 1
     changed = []
     ours = f'node "{(HUB / "tools" / "statusline.js").as_posix()}"'
     current = (data.get("statusLine") or {}).get("command", "")
-    if current and "statusline.js" not in current:
+    if current and HUB.as_posix() not in current.replace("\\", "/"):
         say("Status line: you already have your own, so it was kept.")
     elif current != ours:
         data["statusLine"] = {"type": "command", "command": ours, "padding": 0}
@@ -356,17 +485,30 @@ def cmd_claude_extras():
     if mode == "bypassPermissions":
         say("Your Claude Code skips all safety checks (bypassPermissions). piy-lamp switches it to auto.")
     if mode != "auto":
+        s = load_settings()
+        s.setdefault("claude_mode_before", mode or "")
+        save_settings(s)
         perms["defaultMode"] = "auto"
         changed.append(f"auto mode (was {mode or 'not set'})")
     if changed:
         backup(settings_file)
         settings_file.parent.mkdir(parents=True, exist_ok=True)
-        settings_file.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        write_text(settings_file, json.dumps(data, indent=2) + "\n", how)
         log(f"Claude Code settings: {', '.join(changed)}")
         say("Set in Claude Code: " + ", ".join(changed) + ".")
-    log("Copied piy-save and piy-sops into Claude Code's skills")
+    log("Copied piy-save and piy-sops into Claude Code's skills", once=True)
     say("Skills copied into Claude Code.")
     return 0
+
+
+def ours_skill(folder):
+    """A skill folder piy-lamp put there (its files match piy-genie's copy of the skill)."""
+    mine = HUB / "skills" / folder.name / "SKILL.md"
+    theirs = folder / "SKILL.md"
+    try:
+        return theirs.read_bytes() == mine.read_bytes() or b"piy-lamp" in theirs.read_bytes()
+    except OSError:
+        return False
 
 
 # ---------- check ----------
@@ -430,14 +572,14 @@ def cmd_check():
         ("Key safe saved to GitHub", has_remote(SOPS), "make piy-sops's private GitHub copy (INSTALL.md step 6)"),
         ("End-of-session save (piy-save)", (HUB / "skills" / "piy-save" / "SKILL.md").exists(), "copy piy-lamp's files again"),
         ("Tab opener (piy-open)", (HUB / "tools" / "piy_open.py").exists(), "copy piy-lamp's files again"),
-        ("Rules", bool(rules and rules.exists() and START in rules.read_text(encoding="utf-8-sig")), "python piy_setup.py rules"),
-        ("piy-genie command", any(f.exists() and SH_START in f.read_text(encoding="utf-8-sig") for f in shell_files()), "python piy_setup.py shell"),
+        ("Rules", bool(rules and has_block(rules, START)), "python piy_setup.py rules"),
+        ("piy-genie command", any(has_block(f, SH_START) for f in shell_files()), "python piy_setup.py shell"),
     ]
     extras = []
     claude = HOME / ".claude"
     if agent == "claude":
         try:
-            cs = json.loads((claude / "settings.json").read_text(encoding="utf-8"))
+            cs = read_json(claude / "settings.json")[0]
         except (OSError, ValueError):
             cs = {}
         enabled = " ".join(k for k, v in (cs.get("enabledPlugins") or {}).items() if v)
@@ -490,11 +632,16 @@ def cmd_plan(agent=None):
     fresh = not SETTINGS.exists()
     say("Fresh install. This is what I'll do on your computer:" if fresh
         else "Update. This is what I'll check and bring up to date:")
-    say(f"- Install: {', '.join(missing + ['Python', 'Node.js'])}" if missing
-        else "- Bring up to date: mise, Git, GitHub's tool, Python, Node.js")
+    if fresh:
+        say(f"- Install: {', '.join(missing + ['Python', 'Node.js'])} (only what's missing)")
+        present = [name for name, _ in tools if name not in missing]
+        if present:
+            say(f"- Already there, kept as they are: {', '.join(present)}")
+    else:
+        say("- Bring up to date: mise, Git, GitHub's tool, Python, Node.js")
     say(f"- Create or update {HUB} (your home base) and {SOPS} (your key safe)")
     say(f"- Write piy-genie's rules into {known['rules'] if known else 'your agent’s personal rules file'} "
-        "(only inside a marked block; your own rules stay, and a backup is kept)")
+        "(only inside a marked block; your own rules stay, and a backup is kept the first time)")
     say("- Add the piy-genie and piy-open commands to your terminal"
         + (" and two folders to your PATH" if WINDOWS else ""))
     if fresh or not has_remote(HUB):
@@ -521,12 +668,20 @@ def cmd_log(line):
 def remove_block(path, start, end):
     if not path.exists():
         return False
-    text = path.read_text(encoding="utf-8-sig")
+    text, how = read_text(path)
+    check_markers(text, start, end, path)
     new = re.sub(r"\n*" + re.escape(start) + r".*?" + re.escape(end) + r"\n?", "\n", text, flags=re.S)
     if new == text:
         return False
-    path.write_text(new.strip() + "\n" if new.strip() else "", encoding="utf-8")
+    write_text(path, new.strip() + "\n" if new.strip() else "", how)
     return True
+
+
+def has_block(path, start):
+    try:
+        return start in read_text(path)[0]
+    except OSError:
+        return False
 
 
 def remove_from_windows_path(folders):
@@ -538,7 +693,7 @@ def remove_from_windows_path(folders):
             current, kind = winreg.QueryValueEx(key, "Path")
         except OSError:
             return []
-        drop = {f.lower() for f in folders}
+        drop = {f.lower() for f in folders} | {os.path.expandvars(f).lower() for f in folders}
         parts = [p for p in current.split(";") if p]
         kept = [p for p in parts if p.lower() not in drop]
         if len(kept) != len(parts):
@@ -548,29 +703,39 @@ def remove_from_windows_path(folders):
 
 
 def cmd_uninstall():
+    try:
+        return uninstall()
+    except BrokenMarkers as problem:
+        say(f"STOP: {problem}")
+        return 1
+
+
+def uninstall():
     done = []
     for agent in AGENTS.values():
         if remove_block(agent["rules"], START, END):
             done.append(f"rules taken out of {agent['rules']}")
-    extra = load_settings().get("rules_file")
-    if extra and remove_block(Path(extra), START, END):
-        done.append(f"rules taken out of {extra}")
+    s = load_settings()
+    for extra in {s.get("rules_file"), s.get("rules_written")} - {None}:
+        if remove_block(Path(extra), START, END):
+            done.append(f"rules taken out of {extra}")
     for f in shell_files():
         if remove_block(f, SH_START, SH_END):
             done.append(f"commands taken out of {f}")
     if WINDOWS and not SANDBOX:
-        removed = remove_from_windows_path(PATH_FOLDERS)
+        # Only what piy-lamp itself added: a folder that was on PATH before stays.
+        removed = remove_from_windows_path(s.get("path_added", []))
         if removed:
             done.append("PATH entries removed: " + ", ".join(removed))
     claude = HOME / ".claude"
     for skill in ("piy-save", "piy-sops"):
-        if (claude / "skills" / skill).is_dir():
+        if (claude / "skills" / skill).is_dir() and ours_skill(claude / "skills" / skill):
             shutil.rmtree(claude / "skills" / skill)
             done.append(f"Claude skill {skill} removed")
     settings_file = claude / "settings.json"
     if settings_file.exists():
         try:
-            data = json.loads(settings_file.read_text(encoding="utf-8"))
+            data, how = read_json(settings_file)
         except ValueError:
             data = None
         if data is not None:
@@ -580,8 +745,16 @@ def cmd_uninstall():
                 del data["statusLine"]
                 changed = True
                 done.append("status line removed")
+            before = s.get("claude_mode_before")
+            if before is not None and (data.get("permissions") or {}).get("defaultMode") == "auto":
+                if before:
+                    data["permissions"]["defaultMode"] = before
+                else:
+                    del data["permissions"]["defaultMode"]
+                changed = True
+                done.append(f"Claude Code mode set back to {before or 'its default'}")
             if changed:
-                settings_file.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+                write_text(settings_file, json.dumps(data, indent=2) + "\n", how)
     if SETTINGS.exists():
         SETTINGS.unlink()
         done.append("piy-genie.json removed (piy-lamp now sees this computer as not installed)")
@@ -612,14 +785,15 @@ def main(argv):
         stream.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
     argv = list(argv)
     new, cont, file_ = option(argv, "--new"), option(argv, "--continue"), option(argv, "--file")
+    expect = option(argv, "--expect-install-sha")
     jobs = {
         ("status", 1): lambda: cmd_status(),
         ("plan", 1): lambda: cmd_plan(),
         ("plan", 2): lambda: cmd_plan(argv[1]),
         ("log", 2): lambda: cmd_log(argv[1]),
         ("uninstall", 1): lambda: cmd_uninstall(),
-        ("copy-from", 2): lambda: cmd_copy_from(argv[1]),
-        ("aladin", 2): lambda: cmd_aladin(argv[1]),
+        ("copy-from", 2): lambda: cmd_copy_from(argv[1], expect),
+        ("aladin", 2): lambda: cmd_aladin(argv[1], expect),
         ("init", 2): lambda: cmd_init(argv[1], new, cont),
         ("rules", 1): lambda: cmd_rules(file_),
         ("shell", 1): lambda: cmd_shell(),

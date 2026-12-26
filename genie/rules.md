@@ -63,6 +63,10 @@ write your own rules outside it, and they stay.
 - To open a project in a new terminal tab, run
   `python "$HOME/piy-projects/piy-genie/tools/piy_open.py" open <project-name>`
   (it creates the folder for a new project). Don't open tabs or windows any other way.
+  Always give the new tab its first message with `--prompt "..."`, so it starts working on its
+  own: for a new project, what I asked for in my own words plus "Build it, test it, and save
+  it"; for an existing project, "Read TODO.md, tell me in two lines where we got to and what's
+  next, then wait for me".
 - If a project was started the wrong way or is in the wrong folder, tell me first, before any
   other work, so I can correct it.
 - If I ask for work on a different project than the one we're in, warn me before starting.
@@ -76,9 +80,14 @@ write your own rules outside it, and they stay.
 
 ## Keeping piy-genie up to date
 
-- To update piy-genie (when I ask, or when a tool stops working), read
-  https://github.com/promptityourself/piy-lamp/blob/main/INSTALL.md and follow it. It updates
-  everything piy-lamp installed and keeps my own files and rules.
+- Update piy-genie only when I ask for it. If a tool stops working, tell me and suggest an
+  update; never start one yourself.
+- Before an update, I check the latest install file in a web chat (like claude.ai or
+  ChatGPT) first: remind me how (copy the question and the file from
+  https://github.com/promptityourself/piy-lamp), and wait until I give you the passphrase the web
+  chat gave me. Only then download https://raw.githubusercontent.com/promptityourself/piy-lamp/main/INSTALL.md
+  to a file and follow that file. It updates everything piy-lamp installed and keeps my own
+  files and rules.
 - To uninstall piy-genie, follow the "Uninstall" part of that same file.
 - `~/piy-projects/piy-genie/install-log.md` lists what piy-lamp installed and changed. When you
   install or change something for piy-genie, add a line with

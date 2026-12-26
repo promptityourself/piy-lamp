@@ -223,7 +223,7 @@ class SopsTest(Home):
         env = dict(self.env, PIY_SOPS_STORE=str(self.tmp / "keys.sops.json"),
                    PIY_SOPS_KEY_FILE=str(self.tmp / "age" / "keys.txt"),
                    PIY_SOPS_PROJECTS=str(self.home / "piy-projects"),
-                   PIY_SOPS_NO_BACKGROUND="1", PIY_SOPS_NOTE_RECORD=str(self.tmp / "notes.txt"), **extra)
+                   PIY_SOPS_TESTING="1", PIY_SOPS_NO_BACKGROUND="1", PIY_SOPS_NOTE_RECORD=str(self.tmp / "notes.txt"), **extra)
         return subprocess.run(["mise", "-C", str(ROOT / "sops"), "exec", "--", "python", str(SOPS), *args],
                               capture_output=True, text=True, encoding="utf-8", env=env)
 

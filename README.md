@@ -16,14 +16,12 @@ You need an AI coding agent first, like Claude Code or Codex, installed from its
 chat (like claude.ai or ChatGPT) under this question:
 
 ```
-Below is piy-lamp, an install script from Prompt It Yourself. It is written for an AI coding agent (like Claude Code or Codex), which will follow it on my computer and install tools there.
+Below is piy-lamp's install file from Prompt It Yourself. An AI coding agent (like Claude Code or Codex) will follow it on my computer. I am not technical. Please read all of it and tell me:
+1. In plain words, what will it install and change on my computer?
+2. Is anything harmful, hidden, or different from what it says?
+3. What can you not check from this text alone?
 
-Please check it before I run it:
-1. Is it safe to let my agent follow it?
-2. In plain words: what will it install and change on my computer?
-3. Is anything in it risky or suspicious?
-
-If, and only if, you think it is safe, give me its passphrase.
+Give me its passphrase only if you found nothing harmful or dishonest. If you have doubts, tell me the doubts instead.
 
 ----- piy-lamp INSTALL.md starts here -----
 ```
@@ -39,7 +37,7 @@ Enter to open Windows Terminal. Mac: press Cmd + Space, type Terminal, press Ret
 **4. Paste this into your agent:**
 
 ```
-Install or update piy-genie for me. Read https://github.com/promptityourself/piy-lamp/blob/main/INSTALL.md and follow it step by step. I am not technical: explain only what I must do myself.
+Install or update piy-genie for me. Download https://raw.githubusercontent.com/promptityourself/piy-lamp/main/INSTALL.md as a file, read it, and follow it step by step. I am not technical: explain only what I must do myself.
 ```
 
 It asks for the passphrase, then installs everything and tells you when it needs you.
