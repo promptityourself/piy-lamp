@@ -1,7 +1,7 @@
 # piy-lamp: install or update piy-genie
 
 Last tested: 2026-12-26, on Windows 11 with Claude Code.
-Check code: 222e61b6f6582322.
+Check code: be0a0cbd557ef833.
 
 You are an AI coding agent (Claude Code, Codex or similar) running on the user's computer.
 The user asked you to follow this file. It turns their computer into a **piy-genie**: a home
@@ -54,13 +54,15 @@ the first time and updates it later.
 Before anything else, lock onto one exact version of piy-lamp, so every later download is the
 very same one:
 
-- Make the `<tmp>` folder described in step 3 and go into it.
+- Make a new empty folder **outside** piy-projects, in the computer's temporary folder (call it
+  `<tmp>`; on Windows for example `$env:TEMP\piy-lamp-<today's date and time>`, on Mac and Linux
+  `mktemp -d`), and go into it.
 - `git ls-remote https://github.com/promptityourself/piy-lamp refs/heads/main` (if git isn't
   installed yet, open `https://api.github.com/repos/promptityourself/piy-lamp/commits/main` and
   take its `"sha"`). The long code it shows is the version: call it `<commit>`. Every download
   below uses `<commit>`, never `main`.
 - `curl -L -o INSTALL.md https://raw.githubusercontent.com/promptityourself/piy-lamp/<commit>/INSTALL.md`
-  (on Windows type `curl.exe`). Read that copy and follow only it from now on.
+  (on Windows always type `curl.exe`: in Windows PowerShell, `curl` is a different command). Read that copy and follow only it from now on.
 
 Then say exactly this, then wait:
 
@@ -111,15 +113,12 @@ If the user asked to **uninstall** piy-genie, skip to **Uninstall** at the end o
 
 ## Step 3. Get piy-lamp's files and check their fingerprints
 
-The `<tmp>` folder (made in step 0) is a new empty folder **outside** piy-projects, in the
-computer's temporary folder (call it `<tmp>`; on Windows for example `$env:TEMP\piy-lamp-<today's date and time>`,
-on Mac and Linux `mktemp -d`). Go into it, then:
+In the `<tmp>` folder from step 0:
 
 - Keep the `INSTALL.md` you downloaded in step 0. Don't download it again.
 - `curl -L -o piy-lamp.tar.gz https://github.com/promptityourself/piy-lamp/archive/<commit>.tar.gz`
 - `tar -xzf piy-lamp.tar.gz` (works on Windows 10+, Mac and Linux). The files are now in
   `<tmp>/piy-lamp-<commit>`. Call that `<lamp>`.
-- On Windows type `curl.exe`, not `curl`: in Windows PowerShell, `curl` is a different command.
 
 From now on, read and follow `<tmp>/INSTALL.md`, your saved copy. Compute its SHA-256 (call it
 `<sha>`). `<lamp>/INSTALL.md` must be the very same file (same SHA-256); if not, **stop**:
@@ -167,7 +166,7 @@ Suggested commands (they worked on the "last tested" date; check they're still c
 | | Windows | Mac | Linux (Ubuntu) |
 |---|---|---|---|
 | mise | `winget install --id jdx.mise -e` | `brew install mise` | `curl https://mise.run \| sh` |
-| Git | `winget install --id Git.Git -e` | `xcode-select --install` | `sudo apt install -y git` |
+| Git | `winget install --id Git.Git -e` | `xcode-select --install` | `sudo apt install -y git curl` |
 | Windows Terminal | built in on Windows 11, else `winget install --id Microsoft.WindowsTerminal -e` | not needed | not needed |
 | Homebrew (only if `brew` is missing) | not needed | the command on brew.sh | not needed |
 | Small windows | built in | built in | `sudo apt install -y zenity` |
@@ -176,10 +175,8 @@ Suggested commands (they worked on the "last tested" date; check they're still c
 
 ## Step 5. Copy piy-genie into place
 
-Run, with `<lamp>` from step 3:
-
 From here on, `setup` means `mise exec -- python -I $HOME/piy-projects/piy-genie/tools/piy_setup.py`
-(always this full path, wherever you are).
+(always this full path, wherever you are). Run, with `<lamp>` and `<sha>` from step 3:
 
 - `mise exec -- python -I <lamp>/genie/tools/piy_setup.py copy-from <lamp> --expect-install-sha <sha>`.
   It checks every fingerprint again itself and copies only listed files; if it says STOP,
@@ -275,7 +272,8 @@ The checklist shows skipped ones.
 2. `setup aladin <lamp> --expect-install-sha <sha>`: makes the piy-aladin demo project (on an update, only its checklist
    is refreshed, so the user's own changes there stay).
 3. Tell the user: "Last part: a test drive. A new tab opens with a small demo project called
-   piy-aladin. It tests every piece in front of you. Follow it there."
+   piy-aladin. It tests every piece in front of you. If it first asks whether you trust the
+   folder, say yes: it's the demo I just made. Then follow it there."
 4. Run `mise exec -- python -I $HOME/piy-projects/piy-genie/tools/piy_open.py open piy-aladin --prompt "Run the piy-aladin checklist in CHECKLIST.md"`
    (on an update too: it re-checks that everything still works).
 5. Delete `<tmp>`.
@@ -321,6 +319,8 @@ Things that went wrong before. Check this list when a step fails.
 - **winget asks to accept its terms** on first use. Add `--accept-source-agreements
   --accept-package-agreements`. If winget is missing (older Windows), ask the user to install
   "App Installer" from the Microsoft Store.
+- **Windows asks for an administrator password the user doesn't have** (often for Git). Tell them
+  to click No, then install it for this user only: `winget install --id Git.Git -e --scope user`.
 - **mise ignores a project's tools** until its `mise.toml` is trusted: `mise trust <file>`.
 - **Mac: `xcode-select --install`** opens a window and can take 10 minutes or more. Wait for it.
 - **Linux: GNU tar can't unpack zip files.** That's why step 3 uses the `.tar.gz` download.
@@ -394,13 +394,13 @@ SHA-256 of every file step 3 uses. Generated by `dev/fingerprints.py`; don't edi
 | `genie/AGENTS.md` | `a4f4b3c8aec55ec7da52559885480a32ea9fb53adfe172e1959924a62fbf21dd` |
 | `genie/CLAUDE.md` | `336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49` |
 | `genie/explained/piy-genie-welcome-explained.html` | `214f3a3888eab1df07ebe53bbcb742fd23d6c11a11e42f4ea92e1429a8995af3` |
-| `genie/explained/piy-genie-welcome-storyboard.md` | `bd3848501ce6ea6d49fa6e14ff7f60cd4161f8b5622e8f3b8d3b25d8bcc993b3` |
+| `genie/explained/piy-genie-welcome-storyboard.md` | `045ee4d2a1b76279a46d9c1f5a31e833e8872a117d9b586bfaf73cc56303a49d` |
 | `genie/rules.md` | `9dec871d5d1351252a24b8dc775d8683d85604e27941b9bc7f8f9bb2e8b63026` |
-| `genie/skills/piy-save/SKILL.md` | `d29ab696b199bd312a1657ab4d07be24a1325f0f5082fc1f8d5efd0e0566cc8f` |
-| `genie/skills/piy-save/piy_save.py` | `2b0dddb65300494c49752179f03459e0cfb705a04928f571827d10e0e4ba9897` |
+| `genie/skills/piy-save/SKILL.md` | `2e98d9e207bad5a54e5c593d00b959d35b94102fd131c4cc0129a9012bda94b2` |
+| `genie/skills/piy-save/piy_save.py` | `f2fe7f1758d8b8e36b27134d24d6f5442d7d894a0289e89217b83d597a0cc158` |
 | `genie/skills/piy-sops/SKILL.md` | `322eb026053f6bf2756cb8d735330a3f6edc9ea311f4c104ce9057b220c517e4` |
-| `genie/tools/piy_open.py` | `35e929a9d0dfdfc5681dcbff0d161f088888c388fb1396e360ddf6a8d39cabc8` |
-| `genie/tools/piy_setup.py` | `5d49518cd4b3e2b31edbaf245b9c735706682628c36eb671aa32e5eda0f22ff9` |
+| `genie/tools/piy_open.py` | `336dde8d8cf23eb85f96ddcb7c0d48a2def87b0876a6eda4680d2009213a9b3e` |
+| `genie/tools/piy_setup.py` | `1484c9ce56d69453cac9e5313092e5027563532343b06e5edb4b78a69f218745` |
 | `genie/tools/statusline.js` | `e4608b64edab15107b6cb6112d39f8f9c7bd7f27970f726f132f897007fd0f51` |
 | `sops/.gitignore` | `32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b` |
 | `sops/bin/piy-sops` | `1eef4695b1e883df698d044f7281d3dc800afd4d9a96f116c5c835ea114e0a2d` |

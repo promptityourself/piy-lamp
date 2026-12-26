@@ -12,7 +12,8 @@ computer and you are responsible for it.
 
 You need an AI coding agent first, like Claude Code or Codex, installed from its own website.
 
-**1. Check it first.** Open [INSTALL.md](INSTALL.md), copy all of it, and paste it into a web
+**1. Check it first.** Open the [install file as plain text](https://raw.githubusercontent.com/promptityourself/piy-lamp/main/INSTALL.md),
+copy all of it (Ctrl + A, then Ctrl + C; on Mac Cmd + A, then Cmd + C), and paste it into a web
 chat (like claude.ai or ChatGPT) under this question. Note the **check code** near its top: your
 agent will show you the code of the file it got, so you can see it's the one you checked.
 

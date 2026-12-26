@@ -4,6 +4,7 @@
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -37,8 +38,8 @@ class Home(unittest.TestCase):
 
 
 class SetupTest(Home):
-    def test_status_then_copy_and_init(self):
-        self.assertEqual(self.setup("status").stdout.strip(), "install")
+    def test_copy_and_init(self):
+        self.assertFalse((self.home / "piy-projects" / "piy-genie" / "piy-genie.json").exists())
         hub = self.home / "piy-projects" / "piy-genie"
         sops = self.home / "piy-projects" / "piy-sops"
         sops.mkdir(parents=True)
@@ -60,7 +61,7 @@ class SetupTest(Home):
         self.assertEqual((hub / "CLAUDE.md").read_text(encoding="utf-8"), "@AGENTS.md\n")
 
         self.assertEqual(self.setup("init", "claude").returncode, 0)
-        self.assertEqual(self.setup("status").stdout.strip(), "update")
+        self.assertTrue((self.home / "piy-projects" / "piy-genie" / "piy-genie.json").exists())
         data = json.loads((hub / "piy-genie.json").read_text(encoding="utf-8"))
         self.assertEqual(data["new"], "claude --name {name}")
 
@@ -177,7 +178,7 @@ class LifecycleTest(Home):
         cs = json.loads((self.home / ".claude" / "settings.json").read_text())
         self.assertNotIn("statusLine", cs)
         self.assertFalse((self.home / ".claude" / "skills" / "piy-save").exists())
-        self.assertEqual(self.setup("status").stdout.strip(), "install")
+        self.assertFalse((self.home / "piy-projects" / "piy-genie" / "piy-genie.json").exists())
         for f in (self.home / "Documents" / "WindowsPowerShell" / "Microsoft.PowerShell_profile.ps1",
                   self.home / ".bashrc", self.home / ".zshrc"):
             if f.exists():
@@ -253,12 +254,15 @@ class FingerprintTest(unittest.TestCase):
     def test_nothing_personal(self):
         out = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-co", "--exclude-standard"],
                              capture_output=True, text=True).stdout.split()
+        # Whoever runs this: their own user name, Git name and email must not be in the files.
+        def git_says(key):
+            return subprocess.run(["git", "-C", str(ROOT), "config", key], capture_output=True, text=True).stdout.strip()
+        me = Path.home().name
+        words = [f"users\\{me}", f"users/{me}", f"home/{me}", git_says("user.name"), git_says("user.email")]
+        found = re.compile("|".join(rf"{re.escape(w)}\b" for w in words if w), re.I)
         for f in out:
-            if f == "tests/test_lamp.py":
-                continue
-            text = (ROOT / f).read_text(encoding="utf-8", errors="ignore").lower()
-            for word in ("matepromptityourself", "c:\\users\\mate", "/users/mate", "mate@", "matewishkey"):
-                self.assertNotIn(word, text, f"{word} in {f}")
+            text = (ROOT / f).read_text(encoding="utf-8", errors="ignore")
+            self.assertIsNone(found.search(text), f"something personal in {f}")
 
 
 if __name__ == "__main__":

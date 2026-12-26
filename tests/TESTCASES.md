@@ -3,7 +3,7 @@
 The automatic tests (`tests/test_lamp.py`) check the helpers. These are the hands-on tests,
 run before every video and after big changes. Write the date and result next to each.
 
-Where: a separate Windows user (`piy-demo`), never the owner's own account. For a clean
+Where: a separate, fresh Windows user, never the owner's own account. For a clean
 start, delete the user and create it again.
 
 ## A. Web-chat safety check
@@ -94,11 +94,6 @@ start, delete the user and create it again.
 | I7 | Read every message the agent sends during the install | No jargon a beginner can't follow; nothing scary | |
 | I8 | Turn the internet off during the piy-aladin browser test | Plain-language failure, the rest of the checklist continues | |
 
-## R. Rehearsal on the owner's computer (throwaway folder, 2026-12-26)
-
-Download + 25 fingerprints OK; plan OK; copy, rules, commands, Claude extras, log OK; checklist
-OK except GitHub copies and plugins (not made in a throwaway folder); uninstall OK.
-
 ## G. Other computers and agents
 
 | # | Do | Expected | Result |
@@ -106,6 +101,11 @@ OK except GitHub copies and plugins (not made in a throwaway folder); uninstall 
 | G1 | Ubuntu inside Windows (WSL), Claude Code | Same as C and D; popups through zenity; tabs through Windows Terminal | |
 | G2 | Codex on Windows | Rules in Codex's rules file; extras shown as SKIPPED; aladin's Claude-only checks skipped | |
 | G3 | Mac | Not testable yet: say so in the video | |
+
+## R. Rehearsal on the owner's computer (throwaway folder, 2026-12-26)
+
+Download + fingerprints OK; plan OK; copy, rules, commands, Claude extras, log OK; checklist
+OK except GitHub copies and plugins (not made in a throwaway folder); uninstall OK.
 
 ## Review round, 2026-12-26 (three outside reviewers)
 
@@ -126,3 +126,10 @@ OK except GitHub copies and plugins (not made in a throwaway folder); uninstall 
   pointer aims at real buttons, bigger terminal text, screen readers hear only the notes.
 - All of it is guarded by `tests/test_review_fixes.py`. Not yet re-checked by a real second
   Windows user, a Mac, Linux or WSL.
+
+## Review before the first real test, 2026-12-26
+
+Fixed: updates now refresh the piy-save skill in Claude Code; piy-save uploads after taking a key
+out; uninstall no longer says auto mode stays; Git without administrator rights; the plain-text
+link for the web chat; the trust question in the test drive tab; the right Linux in WSL tabs.
+Watch for in the real test: does auto mode really switch on with the student's Claude plan?

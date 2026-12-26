@@ -2,11 +2,11 @@
 
 The agent following INSTALL.md runs these. Every command is safe to run again.
 
-  python piy_setup.py status                     installed already? prints "install" or "update"
-  python piy_setup.py plan                       what the install will add or change, in plain words
+  python piy_setup.py plan [<agent>]             what the install will add or change, in plain words
   python piy_setup.py copy-from <piy-lamp-dir> [--expect-install-sha <sha256 of the INSTALL.md you follow>]
                                                  check fingerprints, copy into piy-genie and piy-sops
-  python piy_setup.py aladin <piy-lamp-dir>      make the piy-aladin demo project (update: its checklist)
+  python piy_setup.py aladin <piy-lamp-dir> [--expect-install-sha <sha256>]
+                                                 make the piy-aladin demo project (update: its checklist)
   python piy_setup.py init <agent> [--new "<cmd>"] [--continue "<cmd>"]
                                                  remember which agent the user has (claude, codex, ...)
   python piy_setup.py rules [--file <path>]      write the rules block into the agent's rules file
@@ -163,13 +163,6 @@ def write_block(path, block, start, end):
         log(f"Wrote the piy-lamp block in {path}")
         return True
     return False
-
-
-# ---------- status ----------
-
-def cmd_status():
-    say("update" if SETTINGS.exists() else "install")
-    return 0
 
 
 # ---------- copy-from ----------
@@ -765,7 +758,7 @@ def uninstall():
         say(f"- {line}")
     say("\nKept on purpose: your projects (all of piy-projects, including your key safe and its keys),\n"
         "their private GitHub copies, your master key, and the tools mise installed.\n"
-        "Claude Code stays in auto mode, its plugins stay installed (remove them in Claude Code if you want).")
+        "Claude Code's plugins stay installed too (remove them in Claude Code if you want).")
     return 0
 
 
@@ -787,7 +780,6 @@ def main(argv):
     new, cont, file_ = option(argv, "--new"), option(argv, "--continue"), option(argv, "--file")
     expect = option(argv, "--expect-install-sha")
     jobs = {
-        ("status", 1): lambda: cmd_status(),
         ("plan", 1): lambda: cmd_plan(),
         ("plan", 2): lambda: cmd_plan(argv[1]),
         ("log", 2): lambda: cmd_log(argv[1]),

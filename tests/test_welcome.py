@@ -63,7 +63,7 @@ class WelcomePage(unittest.TestCase):
 
     def test_brand_words(self):
         text = re.sub(r"<[^>]+>", " ", page()).lower()
-        for word in ("safe", "guaranteed", "mate wish key"):
+        for word in ("safe", "guaranteed"):
             self.assertNotRegex(text, rf"\b{word}\b")
 
     def test_footer_credit_and_follow_links(self):

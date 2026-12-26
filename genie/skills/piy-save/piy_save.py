@@ -421,16 +421,16 @@ def cmd_save(messages, local=False):
     if scan_unuploaded_history(p):
         # The files are clean now, but a save point that never left this computer still
         # holds a key. Merge those save points into one: every file stays as it is.
-        local = git("rev-list", "--reverse", "HEAD", "--not", "--remotes", cwd=p).stdout.split()
+        pending = git("rev-list", "--reverse", "HEAD", "--not", "--remotes", cwd=p).stdout.split()
         stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
         # A local backup of the old save points (never uploaded: Git doesn't push this name).
         git("update-ref", f"refs/piy-save/backup-{stamp}", "HEAD", cwd=p, check=True)
-        parent = git("rev-parse", "--verify", "-q", f"{local[0]}^", cwd=p)
-        if parent.returncode == 0:
-            git("reset", "-q", "--soft", parent.stdout.strip(), cwd=p, check=True)
+        before = git("rev-parse", "--verify", "-q", f"{pending[0]}^", cwd=p)
+        if before.returncode == 0:
+            git("reset", "-q", "--soft", before.stdout.strip(), cwd=p, check=True)
         else:
             git("update-ref", "-d", "HEAD", cwd=p, check=True)
-        out(f"key taken out: merged {len(local)} save points that were not uploaded yet into one "
+        out(f"key taken out: merged {len(pending)} save points that were not uploaded yet into one "
             "(uploaded save points stay as they are)")
     git("add", "-A", cwd=p, check=True)
     if git("diff", "--cached", "--quiet", cwd=p).returncode:

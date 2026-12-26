@@ -6,7 +6,7 @@ description: End-of-session save for the user's projects. It leaves the project 
 # /piy-save
 
 The user is stopping work on this project. Leave it clean, honest and easy to pick up
-next time, then save and upload it.
+next time, then save and upload it. (This skill is installed and updated by piy-lamp.)
 
 ## Rules for the whole run
 

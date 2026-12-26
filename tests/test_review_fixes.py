@@ -207,6 +207,47 @@ class ClaudeFiles(Home):
         self.assertEqual(data["permissions"]["defaultMode"], "plan", "the old mode comes back")
 
 
+    def test_update_refreshes_both_skills(self):
+        self.setup("copy-from", str(ROOT))
+        self.setup("init", "claude")
+        self.setup("claude-extras")
+        for skill in ("piy-save", "piy-sops"):
+            new = self.home / "piy-projects" / "piy-genie" / "skills" / skill / "SKILL.md"
+            new.write_text(new.read_text(encoding="utf-8") + "\nnewer version\n", encoding="utf-8")
+        self.assertNotIn("Kept your own", self.setup("claude-extras").stdout)
+        for skill in ("piy-save", "piy-sops"):
+            text = (self.home / ".claude" / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn("newer version", text)
+
+
+class SaveHelper(Home):
+    def test_uploads_after_taking_a_key_out(self):
+        def git(*args):
+            return subprocess.run(["git", *args], cwd=project, env=env, capture_output=True, text=True, check=True).stdout
+        project = self.home / "piy-projects" / "demo"
+        project.mkdir(parents=True)
+        env = dict(self.env, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",
+                   GIT_COMMITTER_EMAIL="t@t")
+        remote = self.tmp / "remote.git"
+        subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True)
+        git("init", "-q", "-b", "main")
+        git("remote", "add", "origin", str(remote))
+        fake = "ghp_" + "a1B2c3D4e5F6" * 3  # made up
+        (project / "a.txt").write_text(f"token = {fake}\n", encoding="utf-8")
+        git("add", "-A")
+        git("commit", "-q", "-m", "oops")
+        (project / "a.txt").write_text("clean\n", encoding="utf-8")
+        r = subprocess.run([sys.executable, "-B", str(ROOT / "genie" / "skills" / "piy-save" / "piy_save.py"),
+                            "save", "-m", "Clean"], cwd=project, env=env, capture_output=True, text=True,
+                           encoding="utf-8")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("key taken out", r.stdout)
+        self.assertIn("uploaded: ", r.stdout)
+        self.assertNotIn("not uploaded:", r.stdout)
+        self.assertEqual(git("rev-parse", "HEAD"), git("rev-parse", "origin/main"))
+        self.assertNotIn(fake, git("log", "-p", "origin/main"))
+
+
 class Rules(Home):
     def test_old_agents_rules_go_when_the_agent_changes(self):
         self.setup("copy-from", str(ROOT))

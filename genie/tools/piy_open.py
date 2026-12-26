@@ -134,7 +134,9 @@ def launch(folder, name, command):
         subprocess.run(["osascript", "-e", script], env=dict(env, PIY_LINE=posix_line), check=True)
         return "opened a new Terminal window"
     if in_wsl() and shutil.which("wt.exe"):
-        subprocess.Popen(["wt.exe", "-w", "0", "new-tab", "--title", name, "wsl.exe", "--cd", str(folder),
+        distro = os.environ.get("WSL_DISTRO_NAME")  # this Linux, even if it isn't the default one
+        subprocess.Popen(["wt.exe", "-w", "0", "new-tab", "--title", name, "wsl.exe",
+                          *(["-d", distro] if distro else []), "--cd", str(folder),
                           "--", "bash", "-lic", f"{command} \\; exec bash"], env=env)
         return "opened a new tab"
     bash_line = ["bash", "-lic", posix_line]

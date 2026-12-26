@@ -100,24 +100,3 @@ Each use case is a short slideshow. "Next" on its last step goes straight into t
 Phrases to tap and copy (start something new, open old work, see everything, change something,
 understand it, add a key, something looks wrong, stop for today, improve this page), then the
 courses box.
-
-## Reviewed
-
-December 2026: an outside review checked every step on Windows and Mac against what the tools
-really do. Fixed from it: steps that showed the agent acting before the student typed, the key
-window vanishing, the pointer missing buttons, small terminal text, and screen readers reading
-the fake screen letter by letter.
-
-## Is this the right track?
-
-Checked against what piy-genie really does (see `genie/rules.md`, `genie/tools/`):
-
-- The steps match the real commands: `piy-genie`, `piy-open`, `piy-sops set`, `/piy-save`,
-  the TODO.md note and private GitHub copies.
-- Windows Terminal is what `piy-open` uses for new tabs, so teaching `wt` keeps one window
-  with all projects in tabs. On Mac `piy-open` opens a new Terminal window, and the page shows
-  exactly that.
-- Codex and Gemini students see Claude Code screens. The ideas are the same, the look differs;
-  the footnote says so. A version per agent can come later if students get confused.
-- Not shown yet, worth adding when they come up: what to do when the agent asks a question
-  (money, deleting, going public, signing in), and how to update piy-genie.
