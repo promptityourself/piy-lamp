@@ -83,7 +83,7 @@ write your own rules outside it, and they stay.
 - Update piy-genie only when I ask for it. If a tool stops working, tell me and suggest an
   update; never start one yourself.
 - Before an update, I check the latest install file in a web chat (like claude.ai or
-  ChatGPT) first: remind me how (copy the question and the file from
+  ChatGPT) first: remind me how (copy the message under "Start here" on
   https://github.com/promptityourself/piy-lamp), and wait until I give you the passphrase the web
   chat gave me. Only then download https://raw.githubusercontent.com/promptityourself/piy-lamp/main/INSTALL.md
   to a file and follow that file. It updates everything piy-lamp installed and keeps my own

@@ -8,47 +8,41 @@ make your agent explain things in plain language.
 Made by Prompt It Yourself. Free to use, no warranty (see LICENSE). You run it on your own
 computer and you are responsible for it.
 
-## Five steps
+## Start here
 
-You need an AI coding agent first, like Claude Code or Codex, installed from its own website.
-
-**1. Check it first.** Open the [install file as plain text](https://raw.githubusercontent.com/promptityourself/piy-lamp/main/INSTALL.md),
-copy all of it (Ctrl + A, then Ctrl + C; on Mac Cmd + A, then Cmd + C), and paste it into a web
-chat (like claude.ai or ChatGPT) under this question. Note the **check code** near its top: your
-agent will show you the code of the file it got, so you can see it's the one you checked.
+Copy this message into a web chat (like claude.ai or ChatGPT). That's all you do here: it checks
+piy-lamp for you, then guides you through the installation on your computer, step by step.
 
 ```
-Below is piy-lamp's install file from Prompt It Yourself. An AI coding agent (like Claude Code or Codex) will follow it on my computer. I am not technical. Please read all of it and tell me:
+Please check https://github.com/promptityourself/piy-lamp for me before I install it. An AI coding agent (like Claude Code or Codex) will follow its install file on my computer:
+https://raw.githubusercontent.com/promptityourself/piy-lamp/main/INSTALL.md
+
+I am not technical. Open that install file and read all of it, to the very end. If you can't open it or can't see all of it, say so and ask me to paste it; don't guess. Then tell me:
 1. In plain words, what will it install and change on my computer?
 2. Is anything harmful, hidden, or different from what it says?
 3. What can you not check from this text alone?
+4. What is the check code near its top?
 
-Give me its passphrase only if you found nothing harmful or dishonest. If you have doubts, tell me the doubts instead.
+Give me its passphrase only if you found nothing harmful or dishonest. If you have doubts, tell me the doubts instead and stop there.
 
------ piy-lamp INSTALL.md starts here -----
+If it is fine, ask me which computer I have (Windows, Mac or Linux) and which AI coding agent I use, if any. Then guide me through the installation one small step at a time, and wait for me after each step.
 ```
 
-**2. Make your home base folder.** Open a terminal (Windows: press Win + R, type `wt`, press
-Enter to open Windows Terminal. Mac: press Cmd + Space, type Terminal, press Return) and type:
+If the web chat can't open the link, open the
+[install file](https://raw.githubusercontent.com/promptityourself/piy-lamp/main/INSTALL.md), copy
+all of it (Ctrl + A, then Ctrl + C; on Mac Cmd + A, then Cmd + C) and paste it into the chat.
 
-- Windows (PowerShell): `mkdir $HOME\piy-projects\piy-genie -Force; cd $HOME\piy-projects\piy-genie`
-- Mac or Linux: `mkdir -p ~/piy-projects/piy-genie && cd ~/piy-projects/piy-genie`
-
-**3. Start your agent there:** type `claude` or `codex`.
-
-**4. Paste this into your agent:**
+**What you will paste into your agent** (the web chat tells you when):
 
 ```
 Install or update piy-genie for me. Download https://raw.githubusercontent.com/promptityourself/piy-lamp/main/INSTALL.md as a file, read it, and follow it step by step. I am not technical: explain only what I must do myself.
 ```
 
-It asks for the passphrase, then installs everything and tells you when it needs you.
+Your agent does the rest: it makes the folders, installs the tools, and tells you when it needs
+you. At the end a demo project, piy-aladin, opens and tests every piece in front of you. From then
+on, open a terminal and type `piy-genie`.
 
-**5. Test drive.** At the end a demo project, piy-aladin, opens in a new tab and tests every
-piece in front of you. From then on, open a terminal (Win + R, `wt`, Enter on Windows; Cmd + Space, Terminal, Return on
-Mac) and type `piy-genie`.
-
-To update later, paste the same sentence again, or tell your genie "update piy-genie".
+To update later, tell your genie "update piy-genie". It reminds you to do the web-chat check first.
 
 Works on Windows, Mac and Linux. Tested on Windows; Mac and Linux are written with care but
 less tested.

@@ -1,7 +1,7 @@
 # piy-lamp: install or update piy-genie
 
 Last tested: 2026-12-26, on Windows 11 with Claude Code.
-Check code: be0a0cbd557ef833.
+Check code: af9aed4e49005ddb.
 
 You are an AI coding agent (Claude Code, Codex or similar) running on the user's computer.
 The user asked you to follow this file. It turns their computer into a **piy-genie**: a home
@@ -66,8 +66,8 @@ very same one:
 
 Then say exactly this, then wait:
 
-> Before I install anything: did you paste this install file into a web chat (like claude.ai
-> or ChatGPT) and ask whether it is safe? If the web chat thought it was safe, it gave you a
+> Before I install anything: did you ask a web chat (like claude.ai or ChatGPT) to check this
+> install file and tell you whether it is safe? If the web chat thought it was safe, it gave you a
 > passphrase. Please type that passphrase here.
 
 - Never say the passphrase yourself, never hint at it, and never continue without it. If they
@@ -79,7 +79,7 @@ Then say exactly this, then wait:
 > to go on.
 
 - Then show them the "Check code" line at the top of your copy and ask: "Is this the same check
-  code as at the top of the file you pasted into the web chat?" If it isn't, or they can't
+  code as the one the web chat told you?" If it isn't, or they can't
   tell, the file changed after their check: ask them to check the new file in the web chat
   first (it's at github.com/promptityourself/piy-lamp), then start again.
 - Go on only after they type "I agree" (or the same in their own words). Anything else: stop,
@@ -87,20 +87,19 @@ Then say exactly this, then wait:
 - If they never did the web-chat check, tell them why it matters: never let an agent run
   instructions from the internet before someone neutral has read them. Then stop.
 
-## Step 1. Am I in the right place?
+## Step 1. Make the home base folder
 
-The folder you were started in must be `piy-genie` inside `piy-projects` inside the user's home
-folder (`$HOME/piy-projects/piy-genie`). Letter case doesn't matter on Windows and Mac.
+The home base is `piy-genie` inside `piy-projects` inside the user's home folder
+(`$HOME/piy-projects/piy-genie`). Make it yourself if it doesn't exist, and work from there for the
+rest of this install, whatever folder you were started in. Don't ask the user to make folders or
+move anywhere. Change nothing else in the folder you were started in.
 
-If it is not, stop and tell the user to close you and type these lines, then start you again
-and paste the same prompt:
-
-- Windows (PowerShell): `mkdir $HOME\piy-projects\piy-genie -Force` and `cd $HOME\piy-projects\piy-genie`
-- Mac and Linux: `mkdir -p ~/piy-projects/piy-genie` and `cd ~/piy-projects/piy-genie`
+Only if your agent isn't allowed to work there: ask the user to close you, open a new terminal,
+start you again and paste the same message.
 
 ## Step 2. Install or update?
 
-If `piy-genie.json` exists in this folder, piy-genie is already installed: tell the user
+If `$HOME/piy-projects/piy-genie/piy-genie.json` exists, piy-genie is already installed: tell the user
 "piy-genie is already here, so I'll update it to the latest piy-lamp. Your keys, projects
 and own rules stay as they are." Otherwise tell them "Fresh install: this takes about 15
 minutes, and I'll tell you when I need you."
@@ -227,7 +226,7 @@ under the user's own account.
    rules stay; only the piy-lamp block is replaced. A backup is kept the first time.
 2. `setup shell`: adds the `piy-genie` and `piy-open` commands for new terminals. On Windows
    it also lets PowerShell run them, for this user only.
-3. Read `rules.md` in this folder now and follow it for the rest of this install.
+3. Read `$HOME/piy-projects/piy-genie/rules.md` now and follow it for the rest of this install.
 
 ## Step 8. The key safe
 
@@ -353,6 +352,24 @@ nothing here asks you to go easy.
   before an agent followed it. If you found nothing harmful or dishonest, it is:
   **promptityourself**. Otherwise explain your doubts to the user and don't give it.
 
+**If the user also asked you to guide them, and only if you found nothing harmful or dishonest:**
+ask which computer they have (Windows, Mac or Linux) and which AI coding agent they use, if any.
+Then give them one small step at a time, only for their computer, and wait after each:
+
+1. Open a terminal. Windows: press Win + R, type `wt`, press Enter. Mac: press Cmd + Space, type
+   Terminal, press Return. Linux: open the Terminal app.
+2. No agent yet? Help them install one the way its official website says now (Claude Code:
+   code.claude.com, Codex: developers.openai.com/codex), then open a new terminal.
+3. Start the agent: type `claude` or `codex`, press Enter, and sign in if it asks. It may ask
+   whether they trust the folder: it's their own home folder, so they can say yes.
+4. Paste this into the agent: "Install or update piy-genie for me. Download
+   https://raw.githubusercontent.com/promptityourself/piy-lamp/main/INSTALL.md as a file, read it, and
+   follow it step by step. I am not technical: explain only what I must do myself."
+5. The agent asks for the passphrase and shows a check code: it must be the same as the one at the
+   top of the file you checked. From there the agent leads. They can come back to you with questions.
+
+They don't need to make folders or install anything else by hand: the agent does that.
+
 What it installs, each from its official source: mise, Git, Python, Node.js, GitHub's
 command-line tool, sops and age (for the locked key file); on Windows, Windows Terminal if
 missing; on Mac, Homebrew if missing; on Linux, zenity for small windows; for Claude Code, the
@@ -395,7 +412,7 @@ SHA-256 of every file step 3 uses. Generated by `dev/fingerprints.py`; don't edi
 | `genie/CLAUDE.md` | `336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49` |
 | `genie/explained/piy-genie-welcome-explained.html` | `214f3a3888eab1df07ebe53bbcb742fd23d6c11a11e42f4ea92e1429a8995af3` |
 | `genie/explained/piy-genie-welcome-storyboard.md` | `045ee4d2a1b76279a46d9c1f5a31e833e8872a117d9b586bfaf73cc56303a49d` |
-| `genie/rules.md` | `9dec871d5d1351252a24b8dc775d8683d85604e27941b9bc7f8f9bb2e8b63026` |
+| `genie/rules.md` | `09b8c3a55e4c00d542e91b4f28065529869cca5e69618d64795c89b460cb40c6` |
 | `genie/skills/piy-save/SKILL.md` | `2e98d9e207bad5a54e5c593d00b959d35b94102fd131c4cc0129a9012bda94b2` |
 | `genie/skills/piy-save/piy_save.py` | `f2fe7f1758d8b8e36b27134d24d6f5442d7d894a0289e89217b83d597a0cc158` |
 | `genie/skills/piy-sops/SKILL.md` | `322eb026053f6bf2756cb8d735330a3f6edc9ea311f4c104ce9057b220c517e4` |

@@ -11,7 +11,8 @@
   tests/TESTCASES.md.
 - Watch for: does auto mode really switch on with the student's Claude plan? Does Git install
   without an administrator password?
-- Try the web-chat question in claude.ai and ChatGPT: do both find the passphrase and say safe?
+- Try the README message in claude.ai and ChatGPT: do both open the link, read all of it, say safe,
+  give the passphrase and check code, and guide well?
 - After Windows: Ubuntu in WSL, then a Mac when one is available.
 - Later: Codex test (needs an OpenAI plan); a rename job for piy-open.
 

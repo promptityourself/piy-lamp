@@ -39,8 +39,9 @@ emails, keys, paths with a username, or the owner's own projects.
 - Keys are typed into the computer's own small popup window, terminal only as fallback (2026-12-26)
 - Every skill's SKILL.md must contain the word "piy-lamp": that is how an update knows the copy in
   Claude Code is ours and may be replaced (2026-12-26)
-- The README links the plain-text INSTALL.md for the web-chat check: easy to copy whole, and it is
-  the same text the agent downloads (2026-12-26)
+- The README is only the entry point: one message for a web chat, which checks the file, asks which
+  computer they have and guides them step by step ("For a web chat" part of INSTALL.md). The agent
+  makes every folder itself; students never do (2026-12-26)
 - The "nothing personal" test looks up the user's own names when it runs; never write them in a
   test (2026-12-26)
 

@@ -275,6 +275,15 @@ class InstallText(unittest.TestCase):
             self.assertIn("-I", cmd.split(), cmd)
             self.assertNotRegex(cmd, r"(^|\s)tools/", f"relative path: {cmd}")
 
+    def test_students_make_no_folders_and_get_one_agent_message(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        install = (ROOT / "INSTALL.md").read_text(encoding="utf-8")
+        for text in (readme, install):
+            self.assertNotIn("mkdir", text)
+        message = re.search(r"Install or update piy-genie for me\..*?do myself\.", readme, re.S)
+        assert message
+        self.assertIn(message.group(), " ".join(install.split()), "the same message in both files")
+
     def test_windows_download_uses_real_curl(self):
         text = (ROOT / "INSTALL.md").read_text(encoding="utf-8")
         self.assertIn("curl.exe", text)
