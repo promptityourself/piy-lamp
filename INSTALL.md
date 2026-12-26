@@ -1,7 +1,7 @@
 # piy-lamp: install or update piy-genie
 
 Last tested: 2026-12-26, on Windows 11 with Claude Code.
-Check code: 04fd40e4.
+Check code: 222e61b6f6582322.
 
 You are an AI coding agent (Claude Code, Codex or similar) running on the user's computer.
 The user asked you to follow this file. It turns their computer into a **piy-genie**: a home
@@ -51,8 +51,18 @@ the first time and updates it later.
 
 ## Step 0. The safety check (always, also for updates)
 
-Before anything else, download this file as a plain file and read that copy (step 3 shows how;
-do only the INSTALL.md download now). Then say exactly this, then wait:
+Before anything else, lock onto one exact version of piy-lamp, so every later download is the
+very same one:
+
+- Make the `<tmp>` folder described in step 3 and go into it.
+- `git ls-remote https://github.com/promptityourself/piy-lamp refs/heads/main` (if git isn't
+  installed yet, open `https://api.github.com/repos/promptityourself/piy-lamp/commits/main` and
+  take its `"sha"`). The long code it shows is the version: call it `<commit>`. Every download
+  below uses `<commit>`, never `main`.
+- `curl -L -o INSTALL.md https://raw.githubusercontent.com/promptityourself/piy-lamp/<commit>/INSTALL.md`
+  (on Windows type `curl.exe`). Read that copy and follow only it from now on.
+
+Then say exactly this, then wait:
 
 > Before I install anything: did you paste this install file into a web chat (like claude.ai
 > or ChatGPT) and ask whether it is safe? If the web chat thought it was safe, it gave you a
@@ -101,19 +111,19 @@ If the user asked to **uninstall** piy-genie, skip to **Uninstall** at the end o
 
 ## Step 3. Get piy-lamp's files and check their fingerprints
 
-Make a new empty folder **outside** piy-projects, in the computer's temporary folder, and go
-into it (call it `<tmp>`; on Windows for example `$env:TEMP\piy-lamp-<today's date and time>`,
-on Mac and Linux `mktemp -d`). Then, inside `<tmp>`:
+The `<tmp>` folder (made in step 0) is a new empty folder **outside** piy-projects, in the
+computer's temporary folder (call it `<tmp>`; on Windows for example `$env:TEMP\piy-lamp-<today's date and time>`,
+on Mac and Linux `mktemp -d`). Go into it, then:
 
-- `curl -L -o INSTALL.md https://raw.githubusercontent.com/promptityourself/piy-lamp/main/INSTALL.md`
-- `curl -L -o piy-lamp.tar.gz https://github.com/promptityourself/piy-lamp/archive/refs/heads/main.tar.gz`
+- Keep the `INSTALL.md` you downloaded in step 0. Don't download it again.
+- `curl -L -o piy-lamp.tar.gz https://github.com/promptityourself/piy-lamp/archive/<commit>.tar.gz`
 - `tar -xzf piy-lamp.tar.gz` (works on Windows 10+, Mac and Linux). The files are now in
-  `<tmp>/piy-lamp-main`. Call that `<lamp>`.
+  `<tmp>/piy-lamp-<commit>`. Call that `<lamp>`.
 - On Windows type `curl.exe`, not `curl`: in Windows PowerShell, `curl` is a different command.
 
 From now on, read and follow `<tmp>/INSTALL.md`, your saved copy. Compute its SHA-256 (call it
-`<sha>`). `<lamp>/INSTALL.md` must be the very same file (same SHA-256); if not, piy-lamp
-changed while you were downloading: wait five minutes and download both again.
+`<sha>`). `<lamp>/INSTALL.md` must be the very same file (same SHA-256); if not, **stop**:
+something is wrong with the download. Install nothing and tell the user.
 
 Then check every file listed in **File fingerprints** at the end of this file: its SHA-256
 fingerprint must match exactly. Use the computer's own tool: `Get-FileHash -Algorithm SHA256`

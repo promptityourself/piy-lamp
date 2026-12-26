@@ -32,7 +32,7 @@ def table():
     return "\n".join(rows)
 
 
-CODE = re.compile(r"^Check code: [0-9a-f]{8}\.$", re.M)
+CODE = re.compile(r"^Check code: [0-9a-f]{8,16}\.$", re.M)
 
 
 def with_check_code(text):
@@ -41,8 +41,8 @@ def with_check_code(text):
     The agent reads it out from the copy it follows; the student compares it with the code at
     the top of the copy they had checked in the web chat. Any change to the file changes it.
     """
-    blank = CODE.sub("Check code: ________.", text)
-    code = hashlib.sha256(blank.encode("utf-8")).hexdigest()[:8]
+    blank = CODE.sub("Check code: ________________.", text)
+    code = hashlib.sha256(blank.encode("utf-8")).hexdigest()[:16]
     return CODE.sub(f"Check code: {code}.", text)
 
 
