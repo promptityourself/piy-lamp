@@ -529,6 +529,15 @@ def mise_has(tool):
     return ok(run(["mise", "which", tool]))
 
 
+def ts_checker():
+    """The TypeScript checker, with TypeScript right beside it (else it can't start)."""
+    r = run(["mise", "which", "typescript-language-server"])
+    if not ok(r):
+        return False
+    here = Path(r.stdout.strip()).parent
+    return any((d / "node_modules" / "typescript").is_dir() for d in (here, here.parent / "lib"))
+
+
 def sops_list():
     launcher = SOPS / "bin" / ("piy-sops.cmd" if WINDOWS else "piy-sops")
     if not launcher.exists():
@@ -581,7 +590,7 @@ def cmd_check():
             ("Auto mode (safety checker)", (cs.get("permissions") or {}).get("defaultMode") == "auto", "python piy_setup.py claude-extras"),
             ("Skills in Claude Code", (claude / "skills" / "piy-save" / "SKILL.md").exists(), "python piy_setup.py claude-extras"),
             ("Code checkers", "typescript-lsp" in enabled and "pyright-lsp" in enabled
-             and mise_has("typescript-language-server") and mise_has("pyright"), "INSTALL.md step 9"),
+             and ts_checker() and mise_has("pyright"), "INSTALL.md step 9"),
             ("Design helper", "frontend-design" in enabled, "INSTALL.md step 9"),
             ("Security check", "security-guidance" in enabled, "INSTALL.md step 9"),
         ]

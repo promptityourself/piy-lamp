@@ -267,6 +267,23 @@ class Rules(Home):
         self.assertIn("raw.githubusercontent.com", rules)
 
 
+class TypeScriptChecker(Home):
+    def test_needs_typescript_right_beside_it(self):
+        import piy_setup
+        good = subprocess.CompletedProcess([], 0)
+        real = piy_setup.run
+        try:
+            for where, modules in (("win", "win"), ("unix/bin", "unix/lib")):
+                (self.tmp / where).mkdir(parents=True)
+                good.stdout = str(self.tmp / where / "typescript-language-server") + "\n"
+                piy_setup.run = lambda *a, **k: good
+                self.assertFalse(piy_setup.ts_checker(), "alone: it can't start")
+                (self.tmp / modules / "node_modules" / "typescript").mkdir(parents=True)
+                self.assertTrue(piy_setup.ts_checker())
+        finally:
+            piy_setup.run = real
+
+
 class InstallText(unittest.TestCase):
     def test_every_python_command_is_isolated_and_absolute(self):
         text = (ROOT / "INSTALL.md").read_text(encoding="utf-8")

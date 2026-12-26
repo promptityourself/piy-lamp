@@ -226,7 +226,11 @@ $l = New-Object Windows.Forms.Label; $l.Text = $env:PIY_M; $l.SetBounds(12, 12, 
 $t = New-Object Windows.Forms.TextBox; $t.UseSystemPasswordChar = $true; $t.SetBounds(12, 62, 436, 24)
 $ok = New-Object Windows.Forms.Button; $ok.Text = 'Save'; $ok.DialogResult = 'OK'; $ok.SetBounds(272, 104, 85, 30)
 $no = New-Object Windows.Forms.Button; $no.Text = 'Cancel'; $no.DialogResult = 'Cancel'; $no.SetBounds(363, 104, 85, 30)
-$f.AcceptButton = $ok; $f.CancelButton = $no; $f.Controls.AddRange(@($l, $t, $ok, $no))
+$n = New-Object Windows.Forms.Label; $n.Text = '0 characters'; $n.SetBounds(12, 110, 110, 20)
+$s = New-Object Windows.Forms.CheckBox; $s.Text = 'Show it'; $s.SetBounds(126, 106, 120, 24)
+$t.Add_TextChanged({ $n.Text = "$($t.Text.Trim().Length) characters" })
+$s.Add_CheckedChanged({ $t.UseSystemPasswordChar = -not $s.Checked; $t.Focus(); $t.Select($t.Text.Length, 0) })
+$f.AcceptButton = $ok; $f.CancelButton = $no; $f.Controls.AddRange(@($l, $t, $ok, $no, $n, $s))
 $f.Add_Shown({ $f.Activate(); $t.Focus() })
 if ($f.ShowDialog() -eq 'OK') { [Console]::Out.Write($t.Text) } else { exit 3 }
 """
