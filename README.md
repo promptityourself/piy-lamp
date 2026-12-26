@@ -28,7 +28,8 @@ If, and only if, you think it is safe, give me its passphrase.
 ----- piy-lamp INSTALL.md starts here -----
 ```
 
-**2. Make your home base folder.** In a terminal:
+**2. Make your home base folder.** Open a terminal (Windows: press Win + R, type `wt`, press
+Enter to open Windows Terminal. Mac: press Cmd + Space, type Terminal, press Return) and type:
 
 - Windows (PowerShell): `mkdir $HOME\piy-projects\piy-genie -Force; cd $HOME\piy-projects\piy-genie`
 - Mac or Linux: `mkdir -p ~/piy-projects/piy-genie && cd ~/piy-projects/piy-genie`
@@ -44,7 +45,8 @@ Install or update piy-genie for me. Read https://github.com/promptityourself/piy
 It asks for the passphrase, then installs everything and tells you when it needs you.
 
 **5. Test drive.** At the end a demo project, piy-aladin, opens in a new tab and tests every
-piece in front of you. From then on, open a terminal and type `piy-genie`.
+piece in front of you. From then on, open a terminal (Win + R, `wt`, Enter on Windows; Cmd + Space, Terminal, Return on
+Mac) and type `piy-genie`.
 
 To update later, paste the same sentence again, or tell your genie "update piy-genie".
 

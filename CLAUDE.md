@@ -18,6 +18,12 @@ emails, keys, paths with a username, or the owner's own projects.
 - The design page lives in the hub: piy-genie/pages/piy-genie-install-spec.html.
 
 ## Decided
+
+- The welcome page is built, never edited by hand: change `dev/welcome-template.html`, then run
+  `python dev/build_welcome.py` (reads the footer and follow links fresh from
+  https://promptityourself.com/api/brand.json) and `python dev/fingerprints.py`.
+- On Windows, students open Windows Terminal (Win + R, `wt`), never the plain PowerShell window.
+  On Mac, each project opens in its own Terminal window.
 - Name piy-lamp (the student's own hub is piy-genie): no clash, fits piy-aladin (2026-12-26)
 - Public repo under the promptityourself organization (2026-12-26)
 - Guardrail: web-chat check gives passphrase; agent asks it plus "I agree"; its location in INSTALL.md is never told (2026-12-26)

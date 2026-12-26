@@ -26,7 +26,7 @@ main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;padding:14p
 @media(max-width:900px){.menu .foot{display:none}}
 .menu{display:flex;flex-direction:column;gap:8px}
 .menu h2{font-size:14px;font-weight:700;color:var(--muted);margin:2px 4px 4px}
-.case{display:flex;align-items:center;gap:12px;text-align:left;padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-size:15px;line-height:1.3;min-height:56px}
+.case{flex:none;display:flex;align-items:center;gap:12px;text-align:left;padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-size:15px;line-height:1.3;min-height:56px}
 .case .n{flex:none;width:30px;height:30px;border-radius:50%;background:#eceef2;display:grid;place-items:center;font-weight:800;font-size:14px}
 .case b{display:block;font-weight:700}
 .case small{color:var(--muted);font-size:13px}
@@ -79,6 +79,7 @@ main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;padding:14p
 .tab.act{background:#0c0c0c;color:#fff}
 .mac .tab.act{background:#454545}
 .plus{color:#888;padding:0 .6em .35em;font-size:.95em}
+.mtitle{flex:1;text-align:center;color:#c8c8c8;font-size:.85em;padding-right:5em}
 .mac .plus{padding:0 .6em}
 .tb{flex:1;padding:.7em .9em .5em;font-family:"Noto Sans Mono",ui-monospace,monospace;font-size:.92em;line-height:1.5;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .pr{color:#f5c463}
@@ -196,6 +197,12 @@ main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;padding:14p
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
 .foot svg{width:24px;height:24px}
 .foot a{color:inherit;font-weight:700}
+.foot .made{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.foot .tag{margin:0;font-size:12.5px}
+.foot .fol{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px}
+.foot .fol b{width:100%;font-size:12px;color:var(--muted)}
+.foot .fol a{font-weight:700;color:var(--blue)}
+.foot .note2{font-size:12px;margin:0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 </style>
 </head>
@@ -209,7 +216,7 @@ main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;padding:14p
 <button class="fs" id="fs">&#9974; Full screen</button>
 </header>
 <main>
-<nav class="menu" id="menu" aria-label="What do you want to do?"><h2>What do you want to do?</h2><div class="foot" id="foot"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Prompt It Yourself"><title>Prompt It Yourself</title><defs><linearGradient id="ground2" x1="0" y1="0" x2=".45" y2="1"><stop offset="0" stop-color="#ffbf45"/><stop offset=".55" stop-color="#f5a524"/><stop offset="1" stop-color="#e8920f"/></linearGradient></defs><g transform="translate(0 0) rotate(0 50 100)"><rect width="100" height="100" rx="17" fill="url(#ground2)"/><g transform="translate(5 5) scale(.9)"><g transform="translate(26.5 36) rotate(0) scale(1 1) translate(-26.5 -36)"><path fill="#0f0f10" transform="translate(9.118 53) scale(0.050898 -0.050898)" d="M54 0V668H361Q433 668 494.0 645.0Q555 622 592.0 573.0Q629 524 629 446Q629 368 592.0 318.5Q555 269 494.0 246.0Q433 223 361 223H224V0ZM224 367H358Q396 367 423.0 385.5Q450 404 450 446Q450 487 423.0 505.5Q396 524 358 524H224Z"/></g><g transform="translate(75 36) rotate(0) scale(1 1) translate(-75 -36)"><path fill="#0f0f10" transform="translate(57.593 53) scale(0.050898 -0.050898)" d="M257 0V262L0 668H199L341 423L484 668H684L427 262V0Z"/></g><path fill="none" stroke="#0f0f10" stroke-width="9" stroke-linecap="round" transform="translate(50.3 57) scale(1 1) translate(-50.3 -57)" d="M50.3 14V57"/><path fill="#0f0f10" stroke="#0f0f10" stroke-width="9" stroke-linejoin="round" d="M25 67Q50 90 75 67Q50 90 25 67Z"/></g></g></svg><a href="https://promptityourself.com/?utm_source=piylamp&amp;utm_medium=referral&amp;utm_campaign=project">Made by Prompt It Yourself</a><span>Screens show Claude Code. Other agents look a little different but work the same way.</span></div>
+<nav class="menu" id="menu" aria-label="What do you want to do?"><h2>What do you want to do?</h2><div class="foot" id="foot"><a class="made" href="https://promptityourself.com/?utm_source=piylamp&amp;utm_medium=referral&amp;utm_campaign=project"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Prompt It Yourself"><title>Prompt It Yourself</title><defs><linearGradient id="ground2" x1="0" y1="0" x2=".45" y2="1"><stop offset="0" stop-color="#ffbf45"/><stop offset=".55" stop-color="#f5a524"/><stop offset="1" stop-color="#e8920f"/></linearGradient></defs><g transform="translate(0 0) rotate(0 50 100)"><rect width="100" height="100" rx="17" fill="url(#ground2)"/><g transform="translate(5 5) scale(.9)"><g transform="translate(26.5 36) rotate(0) scale(1 1) translate(-26.5 -36)"><path fill="#0f0f10" transform="translate(9.118 53) scale(0.050898 -0.050898)" d="M54 0V668H361Q433 668 494.0 645.0Q555 622 592.0 573.0Q629 524 629 446Q629 368 592.0 318.5Q555 269 494.0 246.0Q433 223 361 223H224V0ZM224 367H358Q396 367 423.0 385.5Q450 404 450 446Q450 487 423.0 505.5Q396 524 358 524H224Z"/></g><g transform="translate(75 36) rotate(0) scale(1 1) translate(-75 -36)"><path fill="#0f0f10" transform="translate(57.593 53) scale(0.050898 -0.050898)" d="M257 0V262L0 668H199L341 423L484 668H684L427 262V0Z"/></g><path fill="none" stroke="#0f0f10" stroke-width="9" stroke-linecap="round" transform="translate(50.3 57) scale(1 1) translate(-50.3 -57)" d="M50.3 14V57"/><path fill="#0f0f10" stroke="#0f0f10" stroke-width="9" stroke-linejoin="round" d="M25 67Q50 90 75 67Q50 90 25 67Z"/></g></g></svg><span>Made by Prompt It Yourself</span></a><p class="tag">Teaching humans to work with their AI agents.</p><div class="fol"><b>Follow us</b><a href="https://www.youtube.com/@promptityourself" target="_blank" rel="noopener">YouTube</a><a href="https://www.facebook.com/promptityourself" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/prompt_it_yourself/" target="_blank" rel="noopener">Instagram</a><a href="https://www.linkedin.com/company/promptityourself/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.tiktok.com/@promptityourself" target="_blank" rel="noopener">TikTok</a><a href="https://www.reddit.com/r/PromptItYourself/" target="_blank" rel="noopener">Reddit</a><a href="https://github.com/promptityourself" target="_blank" rel="noopener">GitHub</a><a href="https://discord.gg/xrYTbKJMF8" target="_blank" rel="noopener">Discord</a></div><p class="note2">Screens show Claude Code. Other agents look a little different but work the same way.</p></div>
 </nav>
 <section id="view" aria-live="polite"></section>
 </main>
@@ -250,14 +257,20 @@ function runbox({d,g,typed,at}){
 const TP={l:'6%',t:'7%',w:'66%',h:'75%'};
 function term(o){
  const tabs=o.tabs||[{n:isW()?'Windows PowerShell':'zsh',act:1}];
- return `<div class="w term" style="${box(o.pos||TP)}${A(o.d,o.g)}z-index:${o.z||3}"><div class="tabs">${isW()?'':'<span class="lights"><i></i><i></i><i></i></span>'}${tabs.map(t=>`<span class="tab${t.act?' act':''}"${t.at!=null?` style="animation:tabin .45s ease ${t.at}s both"`:''}>${t.n}</span>`).join('')}<span class="plus">+</span>${isW()?'<span class="ctl"><span>&#9472;</span><span>&#9744;</span><span>&#10005;</span></span>':''}</div><div class="tb">${o.body}</div></div>`;
+ if(!isW()){ /* Mac: each project is its own Terminal window */
+  const act=tabs.find(x=>x.act)||tabs[0],p=o.pos||TP,z=o.z||3;
+  const mw=(name,pos,anim,z,body)=>`<div class="w term" style="${box(pos)}${anim}z-index:${z}"><div class="tabs mt"><span class="lights"><i></i><i></i><i></i></span><span class="mtitle">${name}</span></div><div class="tb">${body}</div></div>`;
+  const back=act!==tabs[0]?mw(tabs[0].n,{l:`calc(${p.l} + 5%)`,t:`calc(${p.t} - 3%)`,w:p.w,h:p.h},A(o.d,o.g),z-1,''):'';
+  return back+mw(act.n,p,A(act.at!=null?act.at:o.d,o.g),z,o.body);
+ }
+ return `<div class="w term" style="${box(o.pos||TP)}${A(o.d,o.g)}z-index:${o.z||3}"><div class="tabs">${isW()?'':'<span class="lights"><i></i><i></i><i></i></span>'}${tabs.map(t=>`<span class="tab${t.act?' act':''}"${t.at!=null?` style="animation:tabin .45s ease ${t.at}s both"`:''}>${t.n}</span>`).join('')}<span class="plus">+ &#8964;</span>${isW()?'<span class="ctl"><span>&#9472;</span><span>&#9744;</span><span>&#10005;</span></span>':''}</div><div class="tb">${o.body}</div></div>`;
 }
 const G=[{n:'piy-genie',act:1}];
 const GR=(at)=>[{n:'piy-genie'},{n:'my-recipes',act:1,at}];
 function agent(o){
  const pre={me:'&gt; ',ai:'<b>&#9679;</b> ',tool:'',ban:''};
  const call=(t,res)=>{const m=t.match(/^(\w+)\((.*)\)$/);return `<b class="gd">&#9679;</b> <span class="cn">${m[1]}</span>(${m[2]})${res?`<div class="res">&#9151;&nbsp; ${res}</div>`:''}`};
- return `<div class="ag"><div class="agh">&#128194; ${o.folder||'piy-genie'}</div><div class="hist">${(o.lines||[]).map(([w,t,at,res])=>`<div class="l ${w}${at!=null?' ap':''}"${at!=null?` style="--d:${at}s"`:''}>${w==='call'?call(t,res):pre[w]+t}</div>`).join('')}</div><div class="inp">&gt; ${o.input?typer(o.input,o.at,o.clear):''}<i class="caret"></i></div><div class="mode">&#9205;&#9205; auto mode on <span>(shift+tab to cycle)</span></div><div class="sl">&#129504; 88% left &#9474; &#128194; ${o.folder||'piy-genie'} &#9474; &#128025; main &#10003; &#9474; &#9203; 14% &#9474; &#128197; 31%</div></div>`;
+ return `<div class="ag"><div class="agh">&#128194; ${o.folder||'piy-genie'}</div><div class="hist">${(o.lines||[]).map(([w,t,at,res])=>`<div class="l ${w}${at!=null?' ap':''}"${at!=null?` style="--d:${at}s"`:''}>${w==='call'?call(t,res):pre[w]+t}</div>`).join('')}</div><div class="inp">&gt; ${o.input?typer(o.input,o.at,o.clear):''}<i class="caret"></i></div><div class="mode">&#9205;&#9205; auto mode on <span>(shift+tab to cycle)</span></div><div class="sl">&#129504; ${USE.left}% left &#9474; &#128194; ${o.folder||'piy-genie'} &#9474; &#128025; main &#10003; &#9474; &#9203; ${USE.hour}% &#9474; &#128197; ${USE.week}%</div></div>`;
 }
 /* say(): type into the agent, press Enter, then the words become a chat message */
 function say(text,at){const end=at+T(text);return {input:text,at,clear:end+.4,key:kf([ENTER()],end+.15),sent:end+.4};}
@@ -291,10 +304,10 @@ const CASES=[
   p:()=>isW()?'Hold the Windows key and tap R. A small Run box opens in the bottom corner of your screen.':'Hold the Cmd key and tap Space. A search bar opens in the middle of your screen.',
   d:()=>DO(isW()?keys(WINKEY,'R'):keys(CMD,'Space')),
   sc:()=>desk(kf(isW()?[WINKEY,'R']:[CMD,'Space'],.3)+runbox({d:1.3}))},
- {h:()=>isW()?'Type powershell':'Type Terminal',
-  p:()=>isW()?'Type the word powershell in the box and press Enter. A terminal opens: a window where you type to your computer.':'Type Terminal and press Return. A terminal opens: a window where you type to your computer.',
-  d:()=>DO(`Type <code>${isW()?'powershell':'Terminal'}</code> <i>then</i> ${keys(ENTER())}`),
-  sc:()=>{const w=isW()?'powershell':'Terminal',e=.4+T(w)+.25;return desk(runbox({typed:w,at:.4,g:e+.5})+kf([ENTER()],e)+term({d:e+.8,body:`<div><span class="pr">${PROMPT()}</span> <i class="caret"></i></div>`}))}},
+ {h:()=>isW()?'Type wt to open Terminal':'Type Terminal',
+  p:()=>isW()?'Type wt (short for Windows Terminal) and press Enter. Terminal opens: a window where you type to your computer. It has tabs, so every project gets its own.':'Type Terminal and press Return. A terminal opens: a window where you type to your computer.',
+  d:()=>DO(`Type <code>${isW()?'wt':'Terminal'}</code> <i>then</i> ${keys(ENTER())}`),
+  sc:()=>{const w=isW()?'wt':'Terminal',e=.4+T(w)+.25;return desk(runbox({typed:w,at:.4,g:e+.5})+kf([ENTER()],e)+term({d:e+.8,body:`<div><span class="pr">${PROMPT()}</span> <i class="caret"></i></div>`}))}},
  {h:()=>'Type piy-genie',
   p:()=>'This one word wakes up your genie in your home base folder.',
   d:()=>sayDo('piy-genie'),
@@ -302,7 +315,7 @@ const CASES=[
  {h:()=>'Your genie is listening',
   p:()=>'It reads the note from last time and waits. From here you just type in plain words, like texting a friend who codes, and press Enter.',
   d:()=>WATCH,
-  sc:()=>desk(term({tabs:G,body:agent({lines:[['ban','<b>&#10059;</b> Welcome to Claude Code<br><span>cwd: '+(isW()?'C:\\Users\\you\\piy-projects\\piy-genie':'~/piy-projects/piy-genie')+'</span>',.3],['ai','Welcome back! Last time, my-recipes got a search box.',.9],['ai','What would you like to do today?',1.6]]})}))}
+  sc:()=>desk(term({tabs:G,body:agent({lines:[['ban','<b>&#10059;</b> Welcome to Claude Code<br><span>cwd: '+(isW()?'C:\\Users\\you\\piy-projects\\piy-genie':'~/piy-projects/piy-genie')+'</span>',.3],['call','Read(TODO.md)',.8,'Read 14 lines'],['ai','Welcome back! Last time, my-recipes got a search box.',1.3],['ai','What would you like to do today?',1.9]]})}))}
 ]},
 {id:'new',t:'Start a new project',s:'Build something new',steps:[
  {h:()=>'Say what you want to build',
@@ -313,8 +326,8 @@ const CASES=[
   p:()=>'Every project gets its own folder inside piy-projects, next to your genie. You never have to make folders yourself.',
   d:()=>WATCH,
   sc:()=>desk(term({tabs:G,body:agent({lines:[['me',NEWP],['ai','Love it. Setting up my-recipes for you.'],['call','Bash(mkdir my-recipes)',.5,'Folder made in piy-projects']]})})+files({pos:{l:'50%',t:'20%',w:'45%',h:'56%'},d:.9,title:isW()?'piy-projects':'piy-projects',path:'piy-projects',items:[['piy-aladin','d'],['piy-genie','d'],['piy-sops','d'],['my-recipes','d',1.8,1]]}))},
- {h:()=>'A new tab opens for it',
-  p:()=>'The project gets its own tab with its own agent inside. Your genie tab stays open next to it.',
+ {h:()=>isW()?'A new tab opens for it':'A new window opens for it',
+  p:()=>isW()?'The project gets its own Terminal tab with its own agent inside. Your genie tab stays open next to it.':'The project gets its own Terminal window with its own agent inside. Your genie window stays open behind it.',
   d:()=>WATCH,
   sc:()=>desk(term({tabs:GR(.5),body:agent({folder:'my-recipes',lines:[['ban','<b>&#10059;</b> Welcome to Claude Code<br><span>cwd: '+(isW()?'C:\\Users\\you\\piy-projects\\my-recipes':'~/piy-projects/my-recipes')+'</span>',1],['ai','I\'m in my-recipes. Building your recipe page now.',1.6]]})}))},
  {h:()=>'It builds and checks its work',
@@ -336,9 +349,9 @@ const CASES=[
   d:()=>sayDo('List my projects'),
   sc:()=>{const s=say('List my projects',.4),t=s.sent;return desk(term({tabs:G,body:agent({lines:[['me','List my projects',t],['call','Bash(ls piy-projects)',t+.4,'4 folders'],['ai','You have 3 projects:',t+.9],['tool','my-recipes: your recipe page',t+1.2],['tool','piy-aladin: the test project from the install',t+1.5],['tool','piy-sops: where your keys are kept locked',t+1.8]],...s})})+s.key)}},
  {h:()=>'Open it',
-  p:()=>'Say open and the name. It opens in a new tab, ready to go.',
+  p:()=>`Say open and the name. It opens in a new ${isW()?'tab':'window'}, ready to go.`,
   d:()=>sayDo('Open my-recipes'),
-  sc:()=>{const s=say('Open my-recipes',.3);return desk(term({tabs:GR(s.sent+1),body:agent({lines:[['tool','piy-sops: where your keys are kept locked'],['me','Open my-recipes',s.sent],['call','Bash(piy-open my-recipes)',s.sent+.4,'Opened in a new tab']],...s})})+s.key)}},
+  sc:()=>{const s=say('Open my-recipes',.3);return desk(term({tabs:GR(s.sent+1),body:agent({lines:[['tool','piy-sops: where your keys are kept locked'],['me','Open my-recipes',s.sent],['call','Bash(piy-open my-recipes)',s.sent+.4,isW()?'Opened in a new tab':'Opened in a new window']],...s})})+s.key)}},
  {h:()=>'It remembers where you were',
   p:()=>'Every project keeps a note from last time. The agent reads it first, so you never start from zero.',
   d:()=>WATCH,
@@ -409,6 +422,7 @@ const PHRASES=[
 
 /* ---------- page logic ---------- */
 let ci=0,si=0,timers=[];
+const USE={left:93,hour:4,week:12};
 const menu=$('menu'),view=$('view');
 CASES.forEach((c,i)=>{const b=document.createElement('button');b.className='case';b.innerHTML=`<span class="n">${i+1}</span><span><b>${c.t}</b><small>${c.s}</small></span>`;b.onclick=()=>show(i,0);menu.insertBefore(b,$('foot'))});
 
@@ -435,6 +449,7 @@ function show(c,s){
   return;
  }
  const st=C.steps[s],last=s===C.steps.length-1,nextC=CASES[c+1];
+ {let n=s;for(let i=0;i<c;i++)n+=CASES[i].steps.length;USE.left=Math.max(55,93-Math.round(n*1.4));USE.hour=4+n;USE.week=12+Math.floor(n/3);}
  const band=`<div class="band"><div><div class="k">${C.t} &middot; step ${s+1} of ${C.steps.length}</div><h2>${st.h()}</h2><p>${st.p()}</p></div><div class="do">${st.d()}</div></div>`;
  view.innerHTML=`<div id="scr">${st.sc().replace('<!--BAND-->',band)}</div><div class="nav"><button class="ghost" id="prev" aria-label="Previous step"${c===0&&s===0?' disabled':''}>&larr;</button><button class="ghost" id="replay" aria-label="Play this step again">&#8635; <span>Play again</span></button><div class="dots">${C.steps.map((_,i)=>`<button aria-label="Step ${i+1}"${i===s?' aria-current="true"':''}></button>`).join('')}</div><button id="next">${last?`Next: ${nextC.t} &rarr;`:'Next &rarr;'}</button></div>`;
  runTypers(view);

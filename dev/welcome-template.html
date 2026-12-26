@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your piy-genie: how to use it</title>
+<meta name="claude:search" content="After-install guide for piy-genie, shown as an animated slideshow of a real Windows or Mac screen. Walks through opening the genie with Win+R or Spotlight, starting a new project, opening an old project, saving a key in the popup, asking for an explanation page, and finishing for the day, plus copy-ready phrases.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700;800&family=Noto+Sans+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f5f5f6;--ink:#0a0d16;--blue:#2f3a4f;--amber:#f5a524;--muted:#4b5263;--line:#e3e4e8;--green:#2f9e5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Noto Sans",system-ui,sans-serif}
+code{font-family:"Noto Sans Mono",ui-monospace,monospace;background:#eceef2;padding:1px 6px;border-radius:5px;font-size:.92em}
+button{font-family:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.top{background:var(--blue);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:8px max(2vw,14px)}
+.fs{min-height:40px;padding:0 14px;border-radius:9px;border:1px solid #6b7690;background:transparent;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+@media(min-width:901px){html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden}main{flex:1;min-height:0;width:100%}.menu{overflow-y:auto}#view{display:flex;flex-direction:column;min-height:0}#scr{flex:1;min-height:0;container-type:size;display:grid;place-items:center}#scr .screen{width:min(100cqw,calc(100cqh * 1.6))}.sheet{overflow-y:auto}}
+.top svg{width:32px;height:32px;flex:none}
+.top h1{font-size:18px;font-weight:800;margin:0}
+.os{margin-left:auto;display:flex;background:#232c3e;border-radius:12px;padding:4px;gap:4px}
+.os button{min-height:40px;padding:0 16px;border-radius:9px;border:0;background:transparent;color:#d8dce6;font-weight:700;font-size:15px;cursor:pointer}
+.os button[aria-pressed=true]{background:var(--amber);color:var(--ink)}
+main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;padding:14px max(2vw,14px);max-width:1600px;margin:0 auto}
+.menu .foot{margin-top:auto;padding:10px 4px 0;font-size:13px;flex-direction:column;align-items:flex-start;gap:6px}
+@media(max-width:900px){.menu .foot{display:none}}
+.menu{display:flex;flex-direction:column;gap:8px}
+.menu h2{font-size:14px;font-weight:700;color:var(--muted);margin:2px 4px 4px}
+.case{flex:none;display:flex;align-items:center;gap:12px;text-align:left;padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-size:15px;line-height:1.3;min-height:56px}
+.case .n{flex:none;width:30px;height:30px;border-radius:50%;background:#eceef2;display:grid;place-items:center;font-weight:800;font-size:14px}
+.case b{display:block;font-weight:700}
+.case small{color:var(--muted);font-size:13px}
+.case[aria-current=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.case[aria-current=true] small{color:#c9cfdb}
+.case[aria-current=true] .n{background:var(--amber);color:var(--ink)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.menu{flex-direction:row;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}.menu h2{display:none}.case{flex:0 0 auto}.case small{display:none}}
+
+/* ---------- the fake computer screen ---------- */
+.screen{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;container-type:inline-size;font-size:max(8px,1.42cqw);line-height:1.35;box-shadow:0 20px 50px rgba(10,13,22,.25);border:6px solid #1b2130;touch-action:pan-y;user-select:none}
+.screen.win{background:radial-gradient(90% 80% at 25% 105%,#3d7be0 0,#1a4fae 35%,#0d2a66 70%,#0a1a3d 100%);font-family:"Segoe UI",system-ui,sans-serif}
+.screen.mac{background:linear-gradient(140deg,#2c2463 0,#6b3c8c 35%,#c4577a 65%,#f2a65a 100%);font-family:-apple-system,"Helvetica Neue",system-ui,sans-serif}
+.area{position:absolute;left:0;right:0;top:0;bottom:var(--ab)}
+.win{--ab:30%;--bb:8.2%}.mac{--ab:31%;--bb:11.2%}
+.band{position:absolute;left:1.6%;right:1.6%;bottom:var(--bb);height:21%;background:#fff;border-radius:.9em;box-shadow:0 .6em 2em rgba(0,0,0,.35);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.4em;align-items:center;padding:0 1.4em;z-index:15;font-family:"Noto Sans",sans-serif;color:var(--ink);line-height:1.3}
+.band .k{font-weight:700;font-size:.85em;color:var(--muted)}
+.band h2{margin:.05em 0 .15em;font-weight:800;font-size:1.9em;line-height:1.1}
+.band p{margin:0;color:var(--muted);font-size:1em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.band .do{max-width:23em;font-size:1em;padding:.7em .9em;border-radius:.7em;gap:.4em .5em}
+.band .do .lbl{font-size:.75em}
+.band .do kbd{font-size:1.1em;padding:.05em .5em;border-radius:.3em}
+.band .do code{font-size:.95em}
+.tbar{position:absolute;left:0;right:0;bottom:0;height:7%;background:rgba(236,240,248,.88);display:flex;justify-content:center;align-items:center;gap:1.1%;z-index:9}
+.tbar i{height:64%;aspect-ratio:1;border-radius:22%;display:block}
+.tbar .clock{position:absolute;right:1.6%;font-size:.8em;color:#222;text-align:right;line-height:1.2}
+.mbar{position:absolute;left:0;right:0;top:0;height:3.8%;background:rgba(255,255,255,.4);display:flex;align-items:center;gap:1.6em;padding:0 1.4%;font-size:.78em;color:#111;z-index:9}
+.mbar b{font-weight:700}
+.dock{position:absolute;bottom:1.4%;left:50%;transform:translateX(-50%);height:8.5%;padding:.6% .9%;background:rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.4);border-radius:1.3em;display:flex;gap:.7em;z-index:9}
+.dock i{height:100%;aspect-ratio:1;border-radius:24%;display:block}
+.w{position:absolute;display:flex;flex-direction:column;background:#fff;overflow:hidden;box-shadow:0 1.4em 3.4em rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.12)}
+.win .w{border-radius:.55em}
+.mac .w{border-radius:.8em}
+.lights{display:flex;gap:.45em;padding:0 .9em 0 .2em;align-items:center}
+.lights i{width:.85em;height:.85em;border-radius:50%;background:#ff5f57}
+.lights i+i{background:#febc2e}.lights i+i+i{background:#28c840}
+.ctl{margin-left:auto;display:flex;gap:1.4em;padding:0 .6em 0 1em;font-size:.9em;color:#bbb;align-items:center}
+.title{display:flex;align-items:center;height:2.4em;padding:0 .3em 0 .8em;font-size:.85em;color:#333;background:#f3f3f3;flex:none}
+.mac .title{background:#ececec;justify-content:center;position:relative}
+.mac .title .lights{position:absolute;left:.6em}
+.title .ctl{color:#555}
+.mac .title .ctl{display:none}
+
+/* terminal */
+.term{background:#0c0c0c;color:#e9e9e9}
+.mac .term{background:#1e1e1e}
+.tabs{display:flex;align-items:flex-end;background:#1f1f1f;height:2.6em;padding:0 .4em;gap:.25em;flex:none}
+.mac .tabs{background:#2b2b2b;align-items:center}
+.tab{background:#2c2c2c;padding:.4em 1.1em;border-radius:.5em .5em 0 0;font-size:.85em;color:#9a9a9a;white-space:nowrap}
+.mac .tab{border-radius:.4em;padding:.3em 1.1em}
+.tab.act{background:#0c0c0c;color:#fff}
+.mac .tab.act{background:#454545}
+.plus{color:#888;padding:0 .6em .35em;font-size:.95em}
+.mtitle{flex:1;text-align:center;color:#c8c8c8;font-size:.85em;padding-right:5em}
+.mac .plus{padding:0 .6em}
+.tb{flex:1;padding:.7em .9em .5em;font-family:"Noto Sans Mono",ui-monospace,monospace;font-size:.92em;line-height:1.5;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.pr{color:#f5c463}
+.mac .pr{color:#7ee787}
+.ag{display:flex;flex-direction:column;height:100%}
+.agh{color:#8b93a6;font-size:.85em}
+.hist{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:.45em;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 2.2em);mask-image:linear-gradient(transparent,#000 2.2em)}
+.l.me{background:#2a3040;color:#fff;padding:.15em .5em;border-radius:.3em;align-self:flex-start;max-width:100%}
+.l.ai b{color:var(--amber)}
+.inp{border:1px solid #646b7a;border-radius:.4em;padding:.3em .6em;margin-top:.55em;min-height:2.1em;color:#fff}
+.caret{display:inline-block;width:.55em;height:1.05em;background:#e9e9e9;vertical-align:text-bottom;margin-left:1px;animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+.sl{font-size:.76em;color:#a3abbd;margin-top:.1em;white-space:nowrap;overflow:hidden}
+.mode{font-size:.76em;color:#e0a3c8;margin-top:.3em;white-space:nowrap;overflow:hidden}.mode span{color:#7d8496}
+.l.ai b{color:#e9e9e9}.gd{color:#4ec36b}.cn{font-weight:700;color:#fff}.res{color:#8b93a6;padding-left:1.1em}
+.l.tool{color:#d5d9e2;padding-left:1.1em}
+.ban{border:1px solid #d97757;border-radius:.4em;padding:.4em .8em;color:#d5d9e2;align-self:flex-start}.ban b{color:#d97757}.ban span{color:#8b93a6;font-size:.9em}
+
+/* dialogs */
+.run .bd{padding:1em 1.1em;font-size:.85em;color:#222}
+.run .row{display:flex;align-items:center;gap:.7em;margin:.8em 0}
+.field{flex:1;border:1px solid #8a8a8a;border-bottom:2px solid #1a5fd0;height:2em;display:flex;align-items:center;padding:0 .5em;font-size:1.05em;background:#fff;color:#111}
+.btns{display:flex;justify-content:flex-end;gap:.6em}
+.btns b{font-weight:400;border:1px solid #c4c4c4;border-radius:.35em;padding:.3em 1.3em;background:#fbfbfb;font-size:.95em}
+.btns b.pri{background:#1a5fd0;border-color:#1a5fd0;color:#fff}
+.mac .btns b.pri{background:#0a7cff;border-color:#0a7cff;border-radius:.5em}
+.spot{background:rgba(246,246,248,.92);border-radius:.9em!important;padding:.75em 1em;display:flex;flex-direction:row!important;align-items:center;gap:.7em;font-size:1.45em;color:#111}
+.spot .ph{color:#9a9a9a}
+.keydlg .bd{padding:1.1em 1.2em;font-size:.88em;color:#222}
+.keydlg p{margin:0 0 .7em}
+.keydlg .field{height:2.3em;gap:.35em}
+.keydlg .field i{width:.55em;height:.55em;border-radius:50%;background:#111}
+.mac .keydlg{text-align:center}
+.mac .keydlg .lock{font-size:2em}
+.press{animation:press .35s ease var(--p) both}
+@keyframes press{50%{transform:scale(.88);filter:brightness(.85)}}
+
+/* files, browser, notes */
+.fx .addr{font-size:.8em;color:#555;padding:.45em .8em;border-bottom:1px solid #e5e5e5;flex:none}
+.fx .lst{padding:.5em .8em;display:flex;flex-direction:column;gap:.25em;font-size:.9em;color:#111}
+.fx .it{display:flex;align-items:center;gap:.6em;padding:.25em .4em;border-radius:.3em}
+.fx .it.new{background:#fff4d6}
+.fx .it em{font-style:normal;font-size:.78em;font-weight:700;color:#9a6400;margin-left:auto}
+.fd{width:1.35em;height:1em;background:#f6c343;border-radius:.15em;position:relative;flex:none}
+.fd::before{content:"";position:absolute;top:-.22em;left:0;width:.6em;height:.3em;background:#f6c343;border-radius:.12em .12em 0 0}
+.mac .fd,.mac .fd::before{background:#62a8f5}
+.fl{width:.95em;height:1.2em;border:.13em solid #5b6475;border-radius:.12em;flex:none;margin:0 .2em}
+.mac .fx{flex-direction:row!important;flex-wrap:wrap}
+.mac .fx .title{flex:0 0 100%}
+.mac .fx .side{width:28%;background:#f1f0f3;font-size:.78em;color:#666;padding:.7em;line-height:1.9}
+.mac .fx .side b{color:#111;font-weight:600;display:block;background:#dcdbe0;border-radius:.3em;padding:0 .4em}
+.mac .fx .lst{flex:1}
+.win .fx .side,.win .fx .addr-mac{display:none}
+.mac .fx .addr{display:none}
+.br .bar{display:flex;align-items:center;gap:.6em;padding:.45em .7em;background:#eef0f3;flex:none}
+.br .url{flex:1;background:#fff;border-radius:1em;padding:.2em .9em;font-size:.78em;color:#555;white-space:nowrap;overflow:hidden}
+.br .pg{flex:1;padding:1em 1.3em;color:#111;position:relative;overflow:hidden;font-family:"Noto Sans",sans-serif}
+.br h3{margin:0 0 .5em;font-size:1.5em}
+.srch{border:2px solid #d5d8de;border-radius:.5em;padding:.35em .7em;color:#999;font-size:.85em;margin-bottom:.8em}
+.rc{display:grid;grid-template-columns:1fr 1fr;gap:.7em}
+.rc div{border:1px solid #e3e4e8;border-radius:.6em;padding:.6em;font-weight:700;font-size:.9em}
+.rc span{display:block;height:3.2em;border-radius:.4em;margin-bottom:.4em}
+.greenat{animation:greenat .5s ease var(--g) forwards}
+@keyframes greenat{to{color:var(--green)}}
+.note{position:absolute;background:#fffbea;border:1px solid #efd98f;border-radius:.6em;padding:.8em 1em;color:#3b3110;box-shadow:0 1em 2.4em rgba(0,0,0,.3);font-size:.95em;font-family:"Noto Sans",sans-serif;z-index:6}
+.note b{display:block;margin-bottom:.3em}
+.note.warn{background:#fff1ef;border-color:#f2b3a8;color:#5c1c12}
+.badge{position:absolute;background:#fff;color:#111;border-radius:2em;padding:.55em 1.1em;font-weight:700;display:flex;align-items:center;gap:.5em;box-shadow:0 .8em 2em rgba(0,0,0,.3);white-space:nowrap;z-index:7;font-family:"Noto Sans",sans-serif}
+.ok{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--green);color:#fff;font-size:.85em}
+.kf{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:20;animation:kf 1.3s ease both}
+.kf span{display:flex;align-items:center;gap:.5em;background:rgba(10,13,22,.55);padding:.7em .9em;border-radius:1em}
+.kf kbd{font:800 2.4em "Noto Sans",sans-serif;background:#fff;color:var(--ink);border-radius:.25em;padding:.1em .45em;box-shadow:0 .14em 0 #a9adb8}
+.kf i{color:#fff;font-style:normal;font-size:2em;font-weight:800}
+@keyframes kf{0%{opacity:0;transform:scale(.8)}15%{opacity:1;transform:none}35%{transform:scale(.9)}50%{transform:none}80%{opacity:1}100%{opacity:0}}
+.cur{position:absolute;width:1.8em;z-index:30;left:var(--x0);top:var(--y0);animation:cm .8s ease var(--d) forwards;filter:drop-shadow(0 .1em .2em rgba(0,0,0,.4))}
+.cur::after{content:"";position:absolute;left:-.6em;top:-.6em;width:1.4em;height:1.4em;border-radius:50%;background:var(--amber);animation:rip .5s ease calc(var(--d) + .8s) both}
+@keyframes cm{to{left:var(--x);top:var(--y)}}
+@keyframes rip{0%{opacity:0}1%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.8)}}
+.ap{animation:rise .4s ease var(--d) both}
+@keyframes rise{from{opacity:0;transform:translateY(.4em)}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+@keyframes gone{to{opacity:0;transform:scale(.95);visibility:hidden}}
+@keyframes tabin{from{opacity:0;transform:translateY(1.2em)}}
+
+/* ---------- caption under the screen ---------- */
+.cap{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 16px;flex:none}
+.kick{font-weight:700;font-size:14px;color:var(--muted)}
+.cap h2{margin:0 0 2px;font-weight:800;font-size:clamp(22px,2.4vw,28px);line-height:1.15}
+.cap p{margin:0 0 8px;color:var(--muted);max-width:80ch;font-size:16px}
+.do{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:#fff8e8;border:1px solid #f3d49a;border-radius:12px;padding:10px 14px;font-weight:700}
+.do .lbl{color:#8a5a00;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+.do kbd{font:700 16px "Noto Sans",sans-serif;background:#fff;border:1px solid #c9ccd3;border-bottom-width:3px;border-radius:8px;padding:2px 10px}
+.do i{font-style:normal;color:var(--muted)}
+.nav{display:flex;align-items:center;gap:10px;margin-top:12px;flex:none;height:48px}
+.nav button{min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+.nav button.ghost{background:#eceef2;color:var(--ink)}
+.nav button:disabled{opacity:.35;cursor:default}
+.dots{flex:1;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.dots button{min-height:0;width:12px;height:12px;padding:0;border-radius:6px;background:#c9ccd3}
+.dots button[aria-current=true]{width:30px;background:var(--blue)}
+@media(max-width:600px){.nav #replay span{display:none}.nav>button{padding:0 14px}}
+
+/* ---------- phrases ---------- */
+.sheet h2{font-weight:800;font-size:clamp(28px,4vw,42px);margin:0 0 4px;line-height:1.1}
+.sheet>p{margin:0 0 16px;color:var(--muted)}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.chip{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;text-align:left;min-height:56px}
+.chip small{font-weight:700;font-size:13px;color:var(--muted)}
+.chip span{font:400 15px/1.45 "Noto Sans Mono",monospace}
+.chip em{font-style:normal;font-weight:700;font-size:13px;color:var(--blue)}
+.promo{margin-top:18px;background:var(--blue);color:#fff;border-radius:16px;padding:18px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.promo p{margin:0;flex:1 1 300px;color:#d8dce6}
+.promo b{color:#fff}
+.promo a{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:10px;background:var(--amber);color:var(--ink);font-weight:700;text-decoration:none}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.foot svg{width:24px;height:24px}
+.foot a{color:inherit;font-weight:700}
+.foot .made{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.foot .tag{margin:0;font-size:12.5px}
+.foot .fol{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px}
+.foot .fol b{width:100%;font-size:12px;color:var(--muted)}
+.foot .fol a{font-weight:700;color:var(--blue)}
+.foot .note2{font-size:12px;margin:0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<header class="top">
+__TILE__<h1>Your piy-genie: how to use it</h1>
+<div class="os" role="group" aria-label="Your computer">
+<button id="os-win" aria-pressed="true">Windows</button>
+<button id="os-mac" aria-pressed="false">Mac</button>
+</div>
+<button class="fs" id="fs">&#9974; Full screen</button>
+</header>
+<main>
+<nav class="menu" id="menu" aria-label="What do you want to do?"><h2>What do you want to do?</h2><div class="foot" id="foot">__FOOT__</div>
+</nav>
+<section id="view" aria-live="polite"></section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let os=/mac/i.test((navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'')?'mac':'win';
+const isW=()=>os==='win';
+const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const T=s=>s.length*.04; /* typing time */
+
+/* ---------- building blocks for the screen ---------- */
+const A=(d,g)=>{const a=[];if(d!=null)a.push(`pop .45s cubic-bezier(.3,1.4,.6,1) ${d}s both`);if(g!=null)a.push(`gone .35s ease ${g}s forwards`);return a.length?`animation:${a.join(',')};`:''};
+const box=p=>`left:${p.l};top:${p.t};width:${p.w};${p.h?`height:${p.h};`:''}`;
+const ap=d=>d==null?'':` class="ap" style="--d:${d}s"`;
+const typer=(s,at,clear)=>`<span data-type="${esc(s)}" data-at="${at}"${clear!=null?` data-clear="${clear}"`:''}></span>`;
+const PROMPT=()=>isW()?'PS C:\\Users\\you&gt;':'you@Mac ~ %';
+const WINKEY='&#8862; Win',CMD='&#8984; Cmd';
+const ENTER=()=>isW()?'Enter':'Return',MOD=()=>isW()?'Ctrl':'&#8984; Cmd';
+const kf=(keys,at)=>`<div class="kf" style="animation-delay:${at}s"><span>${keys.map(k=>`<kbd>${k}</kbd>`).join('<i>+</i>')}</span></div>`;
+const cursor=(from,to,at)=>`<svg class="cur" style="--x0:${from[0]};--y0:${from[1]};--x:${to[0]};--y:${to[1]};--d:${at}s" viewBox="0 0 20 28"><path d="M2 2v22l6-6 4 9 4-2-4-9h8z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const badge=(html,p,d)=>`<div class="badge" style="left:${p.l};top:${p.t};${A(d)}">${html}</div>`;
+const note=(title,lines,p,d,warn)=>`<div class="note${warn?' warn':''}" style="${box(p)}${A(d)}"><b>${title}</b>${lines.join('<br>')}</div>`;
+const OK='<span class="ok">&#10003;</span>';
+
+function desk(inner){
+ inner=`<div class="area">${inner}</div><!--BAND-->`;
+ return isW()
+  ?`<div class="screen win">${inner}<div class="tbar"><i style="background:linear-gradient(135deg,#4aa3ff,#1a5fd0)"></i><i style="background:#fff;border:1px solid #ccd"></i><i style="background:#1f1f1f"></i><i style="background:#f6c343"></i><i style="background:radial-gradient(circle,#4fc3f7,#1976d2)"></i><span class="clock">10:24<br>26/12/2026</span></div></div>`
+  :`<div class="screen mac"><div class="mbar"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span style="margin-left:auto">Sat 10:24</span></div>${inner}<div class="dock"><i style="background:linear-gradient(#6fc3ff,#1d7cf2)"></i><i style="background:#2b2b2b"></i><i style="background:linear-gradient(#62a8f5,#3478f6)"></i><i style="background:radial-gradient(circle,#ffd54f,#f57c00)"></i><i style="background:#e9e9ee"></i></div></div>`;
+}
+function runbox({d,g,typed,at}){
+ if(isW())return `<div class="w run" style="left:1.5%;top:38%;width:40%;${A(d,g)}z-index:8"><div class="title">Run<span class="ctl">&#10005;</span></div><div class="bd">Type the name of a program, folder, document or Internet resource, and Windows will open it for you.<div class="row">Open:<div class="field">${typed?typer(typed,at):''}<i class="caret" style="background:#111"></i></div></div><div class="btns"><b class="pri">OK</b><b>Cancel</b><b>Browse...</b></div></div></div>`;
+ return `<div class="w spot" style="left:24%;top:24%;width:52%;${A(d,g)}z-index:8">&#128269;${typed?typer(typed,at):'<span class="ph">Spotlight Search</span>'}</div>`;
+}
+const TP={l:'6%',t:'7%',w:'66%',h:'75%'};
+function term(o){
+ const tabs=o.tabs||[{n:isW()?'Windows PowerShell':'zsh',act:1}];
+ if(!isW()){ /* Mac: each project is its own Terminal window */
+  const act=tabs.find(x=>x.act)||tabs[0],p=o.pos||TP,z=o.z||3;
+  const mw=(name,pos,anim,z,body)=>`<div class="w term" style="${box(pos)}${anim}z-index:${z}"><div class="tabs mt"><span class="lights"><i></i><i></i><i></i></span><span class="mtitle">${name}</span></div><div class="tb">${body}</div></div>`;
+  const back=act!==tabs[0]?mw(tabs[0].n,{l:`calc(${p.l} + 5%)`,t:`calc(${p.t} - 3%)`,w:p.w,h:p.h},A(o.d,o.g),z-1,''):'';
+  return back+mw(act.n,p,A(act.at!=null?act.at:o.d,o.g),z,o.body);
+ }
+ return `<div class="w term" style="${box(o.pos||TP)}${A(o.d,o.g)}z-index:${o.z||3}"><div class="tabs">${isW()?'':'<span class="lights"><i></i><i></i><i></i></span>'}${tabs.map(t=>`<span class="tab${t.act?' act':''}"${t.at!=null?` style="animation:tabin .45s ease ${t.at}s both"`:''}>${t.n}</span>`).join('')}<span class="plus">+ &#8964;</span>${isW()?'<span class="ctl"><span>&#9472;</span><span>&#9744;</span><span>&#10005;</span></span>':''}</div><div class="tb">${o.body}</div></div>`;
+}
+const G=[{n:'piy-genie',act:1}];
+const GR=(at)=>[{n:'piy-genie'},{n:'my-recipes',act:1,at}];
+function agent(o){
+ const pre={me:'&gt; ',ai:'<b>&#9679;</b> ',tool:'',ban:''};
+ const call=(t,res)=>{const m=t.match(/^(\w+)\((.*)\)$/);return `<b class="gd">&#9679;</b> <span class="cn">${m[1]}</span>(${m[2]})${res?`<div class="res">&#9151;&nbsp; ${res}</div>`:''}`};
+ return `<div class="ag"><div class="agh">&#128194; ${o.folder||'piy-genie'}</div><div class="hist">${(o.lines||[]).map(([w,t,at,res])=>`<div class="l ${w}${at!=null?' ap':''}"${at!=null?` style="--d:${at}s"`:''}>${w==='call'?call(t,res):pre[w]+t}</div>`).join('')}</div><div class="inp">&gt; ${o.input?typer(o.input,o.at,o.clear):''}<i class="caret"></i></div><div class="mode">&#9205;&#9205; auto mode on <span>(shift+tab to cycle)</span></div><div class="sl">&#129504; ${USE.left}% left &#9474; &#128194; ${o.folder||'piy-genie'} &#9474; &#128025; main &#10003; &#9474; &#9203; ${USE.hour}% &#9474; &#128197; ${USE.week}%</div></div>`;
+}
+/* say(): type into the agent, press Enter, then the words become a chat message */
+function say(text,at){const end=at+T(text);return {input:text,at,clear:end+.4,key:kf([ENTER()],end+.15),sent:end+.4};}
+function files(o){
+ const items=o.items.map(([n,k,at,nw])=>`<div class="it${nw?' new':''}${at!=null?' ap':''}"${at!=null?` style="--d:${at}s"`:''}><span class="${k==='d'?'fd':'fl'}"></span>${n}${nw?'<em>NEW</em>':''}</div>`).join('');
+ return `<div class="w fx" style="${box(o.pos)}${A(o.d,o.g)}z-index:${o.z||4}"><div class="title">${isW()?'':'<span class="lights"><i></i><i></i><i></i></span>'}${o.title}<span class="ctl"><span>&#9472;</span><span>&#9744;</span><span>&#10005;</span></span></div><div class="addr">&#8250; you &#8250; ${o.path}</div><div class="side">Favourites<b>piy-projects</b>Desktop<br>Downloads</div><div class="lst">${items}</div></div>`;
+}
+function browser(o){
+ return `<div class="w br" style="${box(o.pos)}${A(o.d,o.g)}z-index:${o.z||5}"><div class="bar">${isW()?'':'<span class="lights"><i></i><i></i><i></i></span>'}<span class="url">${o.url}</span>${isW()?'<span class="ctl" style="color:#555"><span>&#9472;</span><span>&#9744;</span><span>&#10005;</span></span>':''}</div><div class="pg">${o.html}</div></div>`;
+}
+function keydlg({d,g,paste,save}){
+ const dots=Array.from({length:16},(_,i)=>`<i class="ap" style="--d:${(paste+i*.03).toFixed(2)}s"></i>`).join('');
+ const pos=isW()?'left:28%;top:28%;width:42%;':'left:31%;top:24%;width:38%;';
+ const body=isW()
+  ?`<div class="title">piy-sops: save a key<span class="ctl">&#10005;</span></div><div class="bd"><p>Paste or type your <b>Replicate</b> key. It stays hidden and is saved locked.</p><div class="field">${dots}</div><div class="btns" style="margin-top:.9em"><b class="pri press" style="--p:${save}s">Save</b><b>Cancel</b></div></div>`
+  :`<div class="bd"><div class="lock">&#128274;</div><p><b>Save your Replicate key</b><br>Paste it here. It stays hidden and is saved locked.</p><div class="field">${dots}</div><div class="btns" style="margin-top:.9em;justify-content:center"><b>Cancel</b><b class="pri press" style="--p:${save}s">Save</b></div></div>`;
+ return `<div class="w keydlg" style="${pos}${A(d,g)}z-index:8">${body}</div>`;
+}
+const recipePage=(gat,photos)=>`<h3${gat!=null?` class="greenat" style="--g:${gat}s"`:''}>My recipes</h3><div class="srch">&#128269; Search recipes</div><div class="rc"><div>${photos!=null?`<span class="ap" style="--d:${photos}s;background:linear-gradient(135deg,#f9c77d,#e08a3c)"></span>`:''}Pancakes</div><div>${photos!=null?`<span class="ap" style="--d:${photos+.3}s;background:linear-gradient(135deg,#f28b6b,#c0392b)"></span>`:''}Tomato soup</div></div>`;
+
+/* ---------- the use cases ---------- */
+const NEWP='Start a new project called my-recipes: a page to save my favourite recipes';
+const DO=(h)=>`<span class="lbl">Do this</span>${h}`;
+const keys=(...k)=>k.map(x=>`<kbd>${x}</kbd>`).join('<i>+</i>');
+const WATCH='<span class="lbl">Do this</span><i>Nothing. Just watch.</i>';
+const sayDo=(s)=>DO(`Type <code>${s}</code> <i>then</i> ${keys(ENTER())}`);
+
+const CASES=[
+{id:'open',t:'Open your genie',s:'Every time you start',steps:[
+ {h:()=>isW()?'Open the Run box':'Open Spotlight search',
+  p:()=>isW()?'Hold the Windows key and tap R. A small Run box opens in the bottom corner of your screen.':'Hold the Cmd key and tap Space. A search bar opens in the middle of your screen.',
+  d:()=>DO(isW()?keys(WINKEY,'R'):keys(CMD,'Space')),
+  sc:()=>desk(kf(isW()?[WINKEY,'R']:[CMD,'Space'],.3)+runbox({d:1.3}))},
+ {h:()=>isW()?'Type wt to open Terminal':'Type Terminal',
+  p:()=>isW()?'Type wt (short for Windows Terminal) and press Enter. Terminal opens: a window where you type to your computer. It has tabs, so every project gets its own.':'Type Terminal and press Return. A terminal opens: a window where you type to your computer.',
+  d:()=>DO(`Type <code>${isW()?'wt':'Terminal'}</code> <i>then</i> ${keys(ENTER())}`),
+  sc:()=>{const w=isW()?'wt':'Terminal',e=.4+T(w)+.25;return desk(runbox({typed:w,at:.4,g:e+.5})+kf([ENTER()],e)+term({d:e+.8,body:`<div><span class="pr">${PROMPT()}</span> <i class="caret"></i></div>`}))}},
+ {h:()=>'Type piy-genie',
+  p:()=>'This one word wakes up your genie in your home base folder.',
+  d:()=>sayDo('piy-genie'),
+  sc:()=>desk(term({body:`<div><span class="pr">${PROMPT()}</span> ${typer('piy-genie',.5)}</div><div class="ap" style="--d:1.9s;color:#8b93a6">Starting your genie...</div>`})+kf([ENTER()],1.15))},
+ {h:()=>'Your genie is listening',
+  p:()=>'It reads the note from last time and waits. From here you just type in plain words, like texting a friend who codes, and press Enter.',
+  d:()=>WATCH,
+  sc:()=>desk(term({tabs:G,body:agent({lines:[['ban','<b>&#10059;</b> Welcome to Claude Code<br><span>cwd: '+(isW()?'C:\\Users\\you\\piy-projects\\piy-genie':'~/piy-projects/piy-genie')+'</span>',.3],['call','Read(TODO.md)',.8,'Read 14 lines'],['ai','Welcome back! Last time, my-recipes got a search box.',1.3],['ai','What would you like to do today?',1.9]]})}))}
+]},
+{id:'new',t:'Start a new project',s:'Build something new',steps:[
+ {h:()=>'Say what you want to build',
+  p:()=>'Give it a short name and one sentence about what it should do. Plain words are perfect.',
+  d:()=>sayDo('Start a new project called my-recipes: ...'),
+  sc:()=>{const s=say(NEWP,.4);return desk(term({tabs:G,body:agent({lines:[['ai','What would you like to do today?'],['me',NEWP,s.sent],['ai','Love it. Setting up my-recipes for you.',s.sent+.5]],...s})})+s.key)}},
+ {h:()=>'It makes a folder for it',
+  p:()=>'Every project gets its own folder inside piy-projects, next to your genie. You never have to make folders yourself.',
+  d:()=>WATCH,
+  sc:()=>desk(term({tabs:G,body:agent({lines:[['me',NEWP],['ai','Love it. Setting up my-recipes for you.'],['call','Bash(mkdir my-recipes)',.5,'Folder made in piy-projects']]})})+files({pos:{l:'50%',t:'20%',w:'45%',h:'56%'},d:.9,title:isW()?'piy-projects':'piy-projects',path:'piy-projects',items:[['piy-aladin','d'],['piy-genie','d'],['piy-sops','d'],['my-recipes','d',1.8,1]]}))},
+ {h:()=>isW()?'A new tab opens for it':'A new window opens for it',
+  p:()=>isW()?'The project gets its own Terminal tab with its own agent inside. Your genie tab stays open next to it.':'The project gets its own Terminal window with its own agent inside. Your genie window stays open behind it.',
+  d:()=>WATCH,
+  sc:()=>desk(term({tabs:GR(.5),body:agent({folder:'my-recipes',lines:[['ban','<b>&#10059;</b> Welcome to Claude Code<br><span>cwd: '+(isW()?'C:\\Users\\you\\piy-projects\\my-recipes':'~/piy-projects/my-recipes')+'</span>',1],['ai','I\'m in my-recipes. Building your recipe page now.',1.6]]})}))},
+ {h:()=>'It builds and checks its work',
+  p:()=>'It writes the files, then opens them in a hidden browser to check they really work. You can grab a coffee.',
+  d:()=>WATCH,
+  sc:()=>desk(term({tabs:GR(),body:agent({folder:'my-recipes',lines:[['ai','Building your recipe page now.'],['call','Write(index.html)',.5,'Wrote 46 lines'],['call','Write(recipes.js)',1,'Wrote 58 lines'],['call','Write(style.css)',1.5,'Wrote 31 lines'],['call','Bash(node shot.mjs)',2.3,'Opened it in a test browser: it works']]})})+files({pos:{l:'54%',t:'16%',w:'42%',h:'48%'},d:.2,title:'my-recipes',path:'piy-projects &#8250; my-recipes',items:[['index.html','f',.5,1],['recipes.js','f',1,1],['style.css','f',1.5,1]]})+badge(OK+' Works in the browser',{l:'60%',t:'70%'},3))},
+ {h:()=>'Have a look, ask for changes',
+  p:()=>'It opens the page for you. Want something different? Just say it. Ask for as many changes as you like.',
+  d:()=>sayDo('Make the title green'),
+  sc:()=>{const s=say('Make the title green',1.6);return desk(term({pos:{l:'3%',t:'7%',w:'50%',h:'75%'},tabs:GR(),body:agent({folder:'my-recipes',lines:[['ai','Done! Your page is open in the browser. Want any changes?',.3],['me','Make the title green',s.sent],['ai','Done. Have a look.',s.sent+.6]],...s})})+s.key+browser({pos:{l:'47%',t:'11%',w:'50%',h:'66%'},d:.2,url:'my-recipes / index.html',html:recipePage(s.sent+.9)}))}},
+ {h:()=>'It saves to your private GitHub',
+  p:()=>'GitHub keeps a copy of your work online, so nothing gets lost. Only you can see it. The genie saves it for you.',
+  d:()=>WATCH,
+  sc:()=>desk(term({tabs:GR(),body:agent({folder:'my-recipes',lines:[['ai','Done. Have a look.'],['call','Bash(git commit &amp;&amp; git push)',.5,'Saved to GitHub'],['ai',"Saved. It's on your private GitHub, only you can see it.",1]]})})+browser({pos:{l:'46%',t:'22%',w:'50%',h:'50%'},d:1.6,url:'github.com/you/my-recipes',html:`<h3 style="font-size:1.2em">you / my-recipes <span style="font-size:.7em;border:1px solid #bbb;border-radius:1em;padding:.1em .6em;color:#555">Private</span></h3><div class="fx"><div class="lst" style="padding:0"><div class="it"><span class="fl"></span>index.html</div><div class="it"><span class="fl"></span>recipes.js</div><div class="it"><span class="fl"></span>style.css</div></div></div>`})+badge(OK+' Saved',{l:'58%',t:'77%'},2.3))}
+]},
+{id:'old',t:'Open a project you made',s:'Carry on where you stopped',steps:[
+ {h:()=>'Forgot the name? Ask',
+  p:()=>'In your genie, ask for the list. It tells you each project and what it does.',
+  d:()=>sayDo('List my projects'),
+  sc:()=>{const s=say('List my projects',.4),t=s.sent;return desk(term({tabs:G,body:agent({lines:[['me','List my projects',t],['call','Bash(ls piy-projects)',t+.4,'4 folders'],['ai','You have 3 projects:',t+.9],['tool','my-recipes: your recipe page',t+1.2],['tool','piy-aladin: the test project from the install',t+1.5],['tool','piy-sops: where your keys are kept locked',t+1.8]],...s})})+s.key)}},
+ {h:()=>'Open it',
+  p:()=>`Say open and the name. It opens in a new ${isW()?'tab':'window'}, ready to go.`,
+  d:()=>sayDo('Open my-recipes'),
+  sc:()=>{const s=say('Open my-recipes',.3);return desk(term({tabs:GR(s.sent+1),body:agent({lines:[['tool','piy-sops: where your keys are kept locked'],['me','Open my-recipes',s.sent],['call','Bash(piy-open my-recipes)',s.sent+.4,isW()?'Opened in a new tab':'Opened in a new window']],...s})})+s.key)}},
+ {h:()=>'It remembers where you were',
+  p:()=>'Every project keeps a note from last time. The agent reads it first, so you never start from zero.',
+  d:()=>WATCH,
+  sc:()=>desk(term({tabs:GR(),body:agent({folder:'my-recipes',lines:[['call','Read(TODO.md)',.3,'Read 9 lines'],['ai','Welcome back! Last time we finished the search box. Next on the list: photos. Shall we start?',1.9]]})})+note('Note from last time',['Done: search box','Next: add photos','Idea: a print button'],{l:'58%',t:'14%',w:'34%'},.8))},
+ {h:()=>'Carry on',
+  p:()=>'Answer in your own words. It picks up the work right where you left it.',
+  d:()=>sayDo('Yes, add photos'),
+  sc:()=>{const s=say('Yes, add photos',.3);return desk(term({pos:{l:'3%',t:'7%',w:'50%',h:'75%'},tabs:GR(),body:agent({folder:'my-recipes',lines:[['ai','Next on the list: photos. Shall we start?'],['me','Yes, add photos',s.sent],['call','Update(index.html)',s.sent+.5,'Added a photo to each recipe'],['call','Bash(node shot.mjs)',s.sent+1.1,'Checked in a test browser: it works']],...s})})+s.key+browser({pos:{l:'47%',t:'11%',w:'50%',h:'66%'},d:s.sent+1.5,url:'my-recipes / index.html',html:recipePage(null,s.sent+2)}))}}
+]},
+{id:'key',t:'Save a key',s:'When a service gives you one',steps:[
+ {h:()=>'Copy the key from the website',
+  p:()=>'Some services (like Replicate or OpenAI) give you a key: a long secret code. On their website, click Copy.',
+  d:()=>DO(`Click <b>Copy</b> <i>(or select it and press</i> ${keys(MOD(),'C')}<i>)</i>`),
+  sc:()=>desk(browser({pos:{l:'10%',t:'8%',w:'78%',h:'70%'},url:'replicate.com / account / api-tokens',html:`<h3>API tokens</h3><div style="display:flex;align-items:center;gap:1em;border:1px solid #e3e4e8;border-radius:.6em;padding:.8em 1em;margin-top:1em"><b style="font-size:.9em">My token</b><span style="flex:1;font-family:monospace;color:#777">r8_&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;</span><b class="press" style="--p:1.25s;background:#111;color:#fff;border-radius:.4em;padding:.3em 1em;font-size:.9em">Copy</b></div><div class="ap" style="--d:1.4s;margin-top:.8em;color:var(--green);font-weight:700">${OK} Copied</div>`})+cursor(['55%','85%'],['80%','32%'],.4))},
+ {h:()=>'Tell your genie',
+  p:()=>'Say which key it is. Never paste the key into the chat: the genie opens a safe little window for that.',
+  d:()=>sayDo('Save my Replicate key'),
+  sc:()=>{const s=say('Save my Replicate key',.3);return desk(term({tabs:GR(),body:agent({folder:'my-recipes',lines:[['me','Save my Replicate key',s.sent],['call','Bash(piy-sops set REPLICATE_API_TOKEN)',s.sent+.5,'A window opened on your screen'],['ai','Paste your key into that window, not here in the chat.',s.sent+1]],...s})})+s.key)}},
+ {h:()=>'Paste it in the little window',
+  p:()=>'Paste with the keyboard, then click Save. The key shows only as dots. The agent never sees it.',
+  d:()=>DO(`${keys(MOD(),'V')} <i>then click</i> <b>Save</b>`),
+  sc:()=>desk(term({tabs:GR(),body:agent({folder:'my-recipes',lines:[['me','Save my Replicate key'],['call','Bash(piy-sops set REPLICATE_API_TOKEN)',null,'A window opened on your screen'],['ai','Paste your key into that window, not here in the chat.']]})})+keydlg({d:.2,paste:1.4,save:3.1,g:3.5})+kf([MOD(),'V'],.9)+cursor(['80%','80%'],isW()?['52.5%','58%']:['59%','59%'],2.3))},
+ {h:()=>'Locked away',
+  p:()=>'The key is now locked in your key store, and your projects can use it. If you ever paste a key into the chat by mistake, just tell the genie.',
+  d:()=>WATCH,
+  sc:()=>desk(term({tabs:GR(),body:agent({folder:'my-recipes',lines:[['me','Save my Replicate key'],['call','Bash(piy-sops set REPLICATE_API_TOKEN)',null,'Saved and locked'],['ai',"Your key is locked away. I never saw it, and it isn't in this chat.",.4]]})})+badge('&#128274; Locked in your key store',{l:'52%',t:'18%'},1)+note('Never paste a key into the chat',['Did it by accident? Say:','"I pasted a key by mistake"'],{l:'52%',t:'34%',w:'40%'},1.7,1))}
+]},
+{id:'explain',t:'Ask it to explain',s:'Get a picture page',steps:[
+ {h:()=>'Ask for a page',
+  p:()=>'Curious how something works? Ask for a step-by-step page. No jargon.',
+  d:()=>sayDo('Explain how my-recipes works. Make me a page.'),
+  sc:()=>{const t='Explain how my-recipes works. Make me a page.',s=say(t,.4);return desk(term({tabs:GR(),body:agent({folder:'my-recipes',lines:[['me',t,s.sent],['call','Write(my-recipes-how-it-works-explained.html)',s.sent+.5,'Opened in your browser']],...s})})+s.key)}},
+ {h:()=>'A page opens',
+  p:()=>'You get a page with pictures and steps. Each one is named after the project and topic, so you can find it again later.',
+  d:()=>WATCH,
+  sc:()=>desk(browser({pos:{l:'12%',t:'8%',w:'74%',h:'72%'},d:.2,url:'my-recipes-how-it-works-explained.html',html:`<h3>How my-recipes works</h3><div style="display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:.6em;align-items:center;margin-top:1.2em">${[['1','You add a recipe',.8],['2',"It's kept on your computer",1.5],['3','Search finds it again',2.2]].map(([n,x,d],i)=>`${i?`<b class="ap" style="--d:${d-.3}s;font-size:1.6em;color:#f5a524">&#8594;</b>`:''}<div class="ap" style="--d:${d}s;border:2px solid #2f3a4f;border-radius:.8em;padding:.9em;text-align:center;font-weight:700"><span style="display:grid;place-items:center;width:2em;height:2em;margin:0 auto .5em;border-radius:50%;background:#f5a524">${n}</span>${x}</div>`).join('')}</div>`}))}
+]},
+{id:'done',t:'Finish for today',s:'Save everything and stop',steps:[
+ {h:()=>"Say I'm done",
+  p:()=>'When you want to stop, tell the agent. Do this in each project tab you worked in.',
+  d:()=>sayDo("I'm done"),
+  sc:()=>{const s=say("I'm done",.3);return desk(term({tabs:GR(),body:agent({folder:'my-recipes',lines:[['me',"I'm done",s.sent],['call','Skill(piy-save)',s.sent+.4,'Wrapping up for today']],...s})})+s.key)}},
+ {h:()=>'It writes a note for next time',
+  p:()=>'The note says where you got to and what comes next. Next time, the agent reads it first.',
+  d:()=>WATCH,
+  sc:()=>desk(term({tabs:GR(),body:agent({folder:'my-recipes',lines:[['me',"I'm done"],['call','Skill(piy-save)',null,'Wrapping up for today'],['call','Write(TODO.md)',.6,'Note for next time']]})})+note('Note for next time',['Where we got to: photos work','Next: a print button'],{l:'56%',t:'16%',w:'36%'},1.2))},
+ {h:()=>'It saves everything',
+  p:()=>'Everything goes to your private GitHub. Your work is kept even if your computer breaks.',
+  d:()=>WATCH,
+  sc:()=>desk(term({tabs:GR(),body:agent({folder:'my-recipes',lines:[['call','Write(TODO.md)',null,'Note for next time'],['call','Bash(git commit &amp;&amp; git push)',.4,'Saved to GitHub'],['ai','All saved. See you next time!',.9]]})})+badge(OK+' Saved to GitHub',{l:'56%',t:'22%'},1.3))},
+ {h:()=>'Close the window',
+  p:()=>'Now you can close the terminal. Next time, start again with "Open your genie".',
+  d:()=>DO(isW()?'Click the <b>&#10005;</b> in the top right corner':'Click the red dot in the top left corner'),
+  sc:()=>desk(term({tabs:GR(),g:1.4,body:agent({folder:'my-recipes',lines:[['ai','All saved. See you next time!']]})})+cursor(['50%','60%'],isW()?['69.3%','11.2%']:['7.6%','10.4%'],.3))}
+]},
+{id:'sheet',t:'Copy-ready phrases',s:'Things you can say'}
+];
+
+const PHRASES=[
+['Start something new','Start a new project called my-recipes: a page to save my favourite recipes.'],
+['Open old work','Open my-recipes.'],
+['See everything','List my projects and what each one does.'],
+['Change something','Make the title bigger and green.'],
+['Understand it','Explain step by step how my-recipes works. Make me a page.'],
+['Add a key','Save my Replicate key.'],
+['Something looks wrong','The Save button does nothing. Please find out why and fix it.'],
+['Stop for today',"I'm done."]];
+
+/* ---------- page logic ---------- */
+let ci=0,si=0,timers=[];
+const USE={left:93,hour:4,week:12};
+const menu=$('menu'),view=$('view');
+CASES.forEach((c,i)=>{const b=document.createElement('button');b.className='case';b.innerHTML=`<span class="n">${i+1}</span><span><b>${c.t}</b><small>${c.s}</small></span>`;b.onclick=()=>show(i,0);menu.insertBefore(b,$('foot'))});
+
+function runTypers(root){
+ timers.forEach(clearTimeout);timers=[];
+ for(const el of root.querySelectorAll('[data-type]')){
+  const s=el.dataset.type,at=+el.dataset.at*1000,cl=el.dataset.clear;
+  if(reduce){el.textContent=cl!=null?'':s;continue}
+  for(let i=1;i<=s.length;i++)timers.push(setTimeout(()=>el.textContent=s.slice(0,i),at+i*40));
+  if(cl!=null)timers.push(setTimeout(()=>el.textContent='',+cl*1000));
+ }
+}
+function show(c,s){
+ ci=c;si=s;
+ [...menu.querySelectorAll('.case')].forEach((b,i)=>b.setAttribute('aria-current',i===c));
+ const C=CASES[c];
+ if(C.id==='sheet'){
+  timers.forEach(clearTimeout);
+  view.innerHTML=`<div class="sheet"><h2>Things you can say</h2><p>Tap one to copy it, then paste it into your genie. Change the words to fit what you want.</p><div class="chips">${PHRASES.map(([k,p])=>`<button class="chip" data-p="${esc(p)}"><small>${k}</small><span>${p}</span><em>Copy</em></button>`).join('')}</div>
+  <div class="promo"><p><b>Want to get better at this?</b> Prompt It Yourself teaches people who don't code to build with their AI agent: short animated lessons and a weekly live AMA.</p><a href="https://promptityourself.com/courses/?utm_source=piylamp&amp;utm_medium=referral&amp;utm_campaign=project">See the courses</a></div>
+  <div class="nav"><button class="ghost" id="back">&larr; Back</button><span class="dots"></span><button id="again">Start again</button></div></div>`;
+  for(const b of view.querySelectorAll('.chip'))b.onclick=async()=>{const e=b.querySelector('em');try{await navigator.clipboard.writeText(b.dataset.p);e.textContent='Copied'}catch(_){e.textContent='Select and copy it'}setTimeout(()=>e.textContent='Copy',1500)};
+  $('back').onclick=()=>show(c-1,CASES[c-1].steps.length-1);$('again').onclick=()=>show(0,0);
+  return;
+ }
+ const st=C.steps[s],last=s===C.steps.length-1,nextC=CASES[c+1];
+ {let n=s;for(let i=0;i<c;i++)n+=CASES[i].steps.length;USE.left=Math.max(55,93-Math.round(n*1.4));USE.hour=4+n;USE.week=12+Math.floor(n/3);}
+ const band=`<div class="band"><div><div class="k">${C.t} &middot; step ${s+1} of ${C.steps.length}</div><h2>${st.h()}</h2><p>${st.p()}</p></div><div class="do">${st.d()}</div></div>`;
+ view.innerHTML=`<div id="scr">${st.sc().replace('<!--BAND-->',band)}</div><div class="nav"><button class="ghost" id="prev" aria-label="Previous step"${c===0&&s===0?' disabled':''}>&larr;</button><button class="ghost" id="replay" aria-label="Play this step again">&#8635; <span>Play again</span></button><div class="dots">${C.steps.map((_,i)=>`<button aria-label="Step ${i+1}"${i===s?' aria-current="true"':''}></button>`).join('')}</div><button id="next">${last?`Next: ${nextC.t} &rarr;`:'Next &rarr;'}</button></div>`;
+ runTypers(view);
+ $('prev').onclick=back;$('next').onclick=fwd;$('replay').onclick=()=>show(ci,si);
+ [...view.querySelectorAll('.dots button')].forEach((b,i)=>b.onclick=()=>show(c,i));
+ let x0=null;const scr=$('scr');
+ scr.addEventListener('pointerdown',e=>x0=e.clientX);
+ scr.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(dx<-40)fwd();else if(dx>40)back()});
+}
+function fwd(){const C=CASES[ci];if(C.steps&&si<C.steps.length-1)show(ci,si+1);else if(ci<CASES.length-1)show(ci+1,0)}
+function back(){if(si>0)show(ci,si-1);else if(ci>0){const P=CASES[ci-1];show(ci-1,P.steps?P.steps.length-1:0)}}
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')fwd();if(e.key==='ArrowLeft')back()});
+function setOS(o){os=o;$('os-win').setAttribute('aria-pressed',o==='win');$('os-mac').setAttribute('aria-pressed',o==='mac');show(ci,si)}
+$('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
+addEventListener('fullscreenchange',()=>$('fs').innerHTML=document.fullscreenElement?'&#10005; Exit full screen':'&#9974; Full screen');
+if(!document.fullscreenEnabled)$('fs').hidden=true;
+$('os-win').onclick=()=>setOS('win');$('os-mac').onclick=()=>setOS('mac');
+setOS(os);
+}
+</script>
+</body>
+</html>
