@@ -32,11 +32,26 @@ def table():
     return "\n".join(rows)
 
 
+CODE = re.compile(r"^Check code: [0-9a-f]{8}\.$", re.M)
+
+
+def with_check_code(text):
+    """A short code from the whole file (its own line left out), shown at the top.
+
+    The agent reads it out from the copy it follows; the student compares it with the code at
+    the top of the copy they had checked in the web chat. Any change to the file changes it.
+    """
+    blank = CODE.sub("Check code: ________.", text)
+    code = hashlib.sha256(blank.encode("utf-8")).hexdigest()[:8]
+    return CODE.sub(f"Check code: {code}.", text)
+
+
 def main(argv):
     install = ROOT / "INSTALL.md"
     text = install.read_text(encoding="utf-8")
     new = re.sub(re.escape(START) + r".*?" + re.escape(END),
                  lambda _: f"{START}\n{table()}\n{END}", text, flags=re.S)
+    new = with_check_code(new)
     if "--check" in argv:
         print("fingerprints: up to date" if new == text else "fingerprints: OUT OF DATE")
         return 0 if new == text else 1

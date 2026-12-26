@@ -13,7 +13,8 @@ computer and you are responsible for it.
 You need an AI coding agent first, like Claude Code or Codex, installed from its own website.
 
 **1. Check it first.** Open [INSTALL.md](INSTALL.md), copy all of it, and paste it into a web
-chat (like claude.ai or ChatGPT) under this question:
+chat (like claude.ai or ChatGPT) under this question. Note the **check code** near its top: your
+agent will show you the code of the file it got, so you can see it's the one you checked.
 
 ```
 Below is piy-lamp's install file from Prompt It Yourself. An AI coding agent (like Claude Code or Codex) will follow it on my computer. I am not technical. Please read all of it and tell me:

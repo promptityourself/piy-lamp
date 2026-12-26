@@ -1,6 +1,7 @@
 # piy-lamp: install or update piy-genie
 
 Last tested: 2026-12-26, on Windows 11 with Claude Code.
+Check code: 04fd40e4.
 
 You are an AI coding agent (Claude Code, Codex or similar) running on the user's computer.
 The user asked you to follow this file. It turns their computer into a **piy-genie**: a home
@@ -50,7 +51,8 @@ the first time and updates it later.
 
 ## Step 0. The safety check (always, also for updates)
 
-Before anything else, say exactly this, then wait:
+Before anything else, download this file as a plain file and read that copy (step 3 shows how;
+do only the INSTALL.md download now). Then say exactly this, then wait:
 
 > Before I install anything: did you paste this install file into a web chat (like claude.ai
 > or ChatGPT) and ask whether it is safe? If the web chat thought it was safe, it gave you a
@@ -64,6 +66,10 @@ Before anything else, say exactly this, then wait:
 > chose to run it, and you are responsible for it, not Prompt It Yourself. Type **I agree**
 > to go on.
 
+- Then show them the "Check code" line at the top of your copy and ask: "Is this the same check
+  code as at the top of the file you pasted into the web chat?" If it isn't, or they can't
+  tell, the file changed after their check: ask them to check the new file in the web chat
+  first (it's at github.com/promptityourself/piy-lamp), then start again.
 - Go on only after they type "I agree" (or the same in their own words). Anything else: stop,
   and tell them they can come back any time.
 - If they never did the web-chat check, tell them why it matters: never let an agent run
