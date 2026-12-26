@@ -51,6 +51,8 @@ class SetupTest(Home):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertTrue((hub / "tools" / "piy_open.py").exists())
         self.assertTrue((hub / "skills" / "piy-save" / "SKILL.md").exists())
+        self.assertTrue((hub / "explained" / "piy-genie-welcome-explained.html").exists())
+        self.assertIn("Opened the welcome page", self.setup("welcome").stdout)
         self.assertTrue((sops / "piy_sops.py").exists())
         self.assertEqual((sops / "keys.sops.json").read_text(encoding="utf-8"), "LOCKED")
         self.assertEqual((hub / "AGENTS.md").read_text(encoding="utf-8"), "my own notes")

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your piy-genie is ready</title>
+<meta name="claude:search" content="A welcome page for people who just installed piy-genie with piy-lamp. It shows how to come back to the genie, things to say to it with copy buttons, where everything lives, good habits, what works in Claude Code and Codex, and how to update or uninstall. From Prompt It Yourself.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700;800&family=Noto+Sans+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f6,#0a0d16);--card:light-dark(#ffffff,#151b2b);--ink:light-dark(#0a0d16,#eef0f4);--muted:light-dark(#4b5263,#a9b0c0);--line:light-dark(#e3e4e8,#263049);--blue:#2f3a4f;--amber:#f5a524;--code:light-dark(#f5f5f6,#0f1422)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.12;text-wrap:balance}
+h1{font-weight:800;font-size:clamp(34px,5.5vw,52px)}
+h2{font-weight:800;font-size:clamp(26px,3.4vw,34px);margin-bottom:10px}
+h3{font-weight:700;font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px}
+code,pre{font-family:"Noto Sans Mono",ui-monospace,monospace}
+code{font-size:.9em;overflow-wrap:anywhere;background:var(--code);padding:1px 6px;border-radius:5px}
+a{color:inherit}
+header.bar{background:var(--blue);color:#fff;display:flex;align-items:center;gap:12px;padding:12px max(5vw,16px)}
+header.bar svg{width:34px;height:34px;flex:none}
+header.bar b{font-weight:700}
+header.bar a{margin-left:auto;color:#fff;font-weight:700;text-decoration:none;border:1px solid #6b7690;border-radius:8px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center}
+.hero{background:var(--blue);color:#fff;padding-top:clamp(16px,3vw,40px)}
+.hero .lede{max-width:62ch;color:#d8dce6;font-size:19px;margin:14px 0 30px}
+.hero mark{background:none;color:var(--amber)}
+.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.st{position:relative;padding:0 14px 0 0}
+.st::before{content:"";position:absolute;left:0;right:0;top:19px;height:4px;background:#4a5670}
+.st:last-child::before{right:auto;width:20px}
+.dot{position:relative;width:42px;height:42px;border-radius:12px;background:var(--amber);color:#0a0d16;display:grid;place-items:center;font-weight:800;font-size:19px}
+.st b{display:block;font-weight:700;font-size:19px;margin-top:12px}
+.st p{margin:4px 0 0;color:#d8dce6;font-size:15px;line-height:1.45}
+@media(max-width:780px){.route{grid-template-columns:minmax(0,1fr);gap:18px}.st{padding:0 0 0 58px;min-height:46px}.st::before{left:19px;right:auto;top:0;bottom:-18px;width:4px;height:auto}.st:last-child::before{display:none}.dot{position:absolute;left:0;top:0}.st b{margin-top:6px}}
+nav.scroll{display:flex;gap:4px;padding:8px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line);white-space:nowrap;overflow-x:auto}
+nav a{flex:none;text-decoration:none;font-weight:700;font-size:15px;padding:10px 12px;border-radius:8px}
+nav a:hover{background:var(--code)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+.note{color:var(--muted);max-width:68ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,2.5vw,28px);margin-top:16px}
+.bar2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px}
+.bar2 strong{font-weight:700;font-size:17px}
+button{font:700 15px "Noto Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--blue);color:#fff;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{background:var(--code);color:var(--ink);border:1px solid var(--line)}
+.tab[aria-selected=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+pre{overflow-x:auto;margin:0;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:16px;font-size:15px;line-height:1.6;white-space:pre-wrap}
+.step{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;margin-top:22px}
+.num{width:48px;height:48px;border-radius:12px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:21px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:16px}
+.grid .card{margin-top:0}
+.grid p{color:var(--muted);margin:0;font-size:16px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:700}
+td:first-child{font-weight:700}
+.y{font-weight:700}
+.soon{color:var(--muted)}
+.flag{border-left:4px solid var(--blue);padding:6px 0 6px 14px;margin:16px 0 0;max-width:72ch}
+.promo{background:var(--blue);color:#fff}
+.promo .note{color:#d8dce6}
+.promo h2 mark{background:none;color:var(--amber)}
+.courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:20px}
+.courses a{display:block;text-decoration:none;background:#3a4660;border-radius:14px;padding:18px 20px}
+.courses a:hover{background:#44516e}
+.courses b{display:block;font-size:19px}
+.courses span{color:#d8dce6;font-size:15px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.cta a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:10px;font-weight:700;text-decoration:none}
+.cta .main{background:var(--amber);color:#0a0d16}
+.cta .alt{border:1px solid #6b7690;color:#fff}
+footer{background:var(--blue);color:#d8dce6;border-top:1px solid #4a5670;padding:22px max(5vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:15px}
+footer svg{width:28px;height:28px;flex:none}
+footer a{color:#fff;font-weight:700}
+footer .socials{margin-left:auto;display:flex;flex-wrap:wrap;gap:14px}
+footer .socials a{font-weight:400;color:#d8dce6}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--muted);font-size:13px;font-weight:700}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="bar">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Prompt It Yourself"><title>Prompt It Yourself</title><defs><linearGradient id="ground" x1="0" y1="0" x2=".45" y2="1"><stop offset="0" stop-color="#ffbf45"/><stop offset=".55" stop-color="#f5a524"/><stop offset="1" stop-color="#e8920f"/></linearGradient></defs><g transform="translate(0 0) rotate(0 50 100)"><rect width="100" height="100" rx="17" fill="url(#ground)"/><g transform="translate(5 5) scale(.9)"><g transform="translate(26.5 36) rotate(0) scale(1 1) translate(-26.5 -36)"><path fill="#0f0f10" transform="translate(9.118 53) scale(0.050898 -0.050898)" d="M54 0V668H361Q433 668 494.0 645.0Q555 622 592.0 573.0Q629 524 629 446Q629 368 592.0 318.5Q555 269 494.0 246.0Q433 223 361 223H224V0ZM224 367H358Q396 367 423.0 385.5Q450 404 450 446Q450 487 423.0 505.5Q396 524 358 524H224Z"/></g><g transform="translate(75 36) rotate(0) scale(1 1) translate(-75 -36)"><path fill="#0f0f10" transform="translate(57.593 53) scale(0.050898 -0.050898)" d="M257 0V262L0 668H199L341 423L484 668H684L427 262V0Z"/></g><path fill="none" stroke="#0f0f10" stroke-width="9" stroke-linecap="round" transform="translate(50.3 57) scale(1 1) translate(-50.3 -57)" d="M50.3 14V57"/><path fill="#0f0f10" stroke="#0f0f10" stroke-width="9" stroke-linejoin="round" d="M25 67Q50 90 75 67Q50 90 25 67Z"/></g></g></svg><b>piy-lamp</b>
+<a href="https://github.com/promptityourself/piy-lamp">piy-lamp on GitHub</a>
+</header>
+
+<section class="band hero">
+<div class="wrap">
+<h1>Your <mark>piy-genie</mark> is ready</h1>
+<p class="lede">You have a home base for building your own small tools with your AI agent. This page is yours to keep: it lives in your piy-genie folder, under explained. Here's how every session goes.</p>
+<div class="route">
+<div class="st"><div class="dot">1</div><b>Type piy-genie</b><p>In any new terminal. Your agent wakes up in your home base.</p></div>
+<div class="st"><div class="dot">2</div><b>Say what you want</b><p>In your own words, like you'd tell a friend who codes.</p></div>
+<div class="st"><div class="dot">3</div><b>It opens a project</b><p>A new tab, a new folder, your agent ready there.</p></div>
+<div class="st"><div class="dot">4</div><b>It builds and saves</b><p>It asks you only about money, deleting, going public or signing in.</p></div>
+<div class="st"><div class="dot">5</div><b>Say "I'm done"</b><p>It tidies up, leaves a note for next time and saves to GitHub.</p></div>
+</div>
+</div>
+</section>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#say">Things to say</a><a href="#where">Where things live</a><a href="#get">What you have</a><a href="#habits">Good habits</a><a href="#agents">Claude Code or Codex</a><a href="#later">Update or uninstall</a><a href="#learn">Learn more</a>
+</nav>
+
+<main>
+<section class="band" id="say"><div class="wrap">
+<h2>Things to say to your genie</h2>
+<p class="note">Start with <code>piy-genie</code> in a terminal, then type or paste any of these. Change the words to fit what you want.</p>
+<div class="grid" id="prompts"></div>
+</div></section>
+
+<section class="band" id="where" style="padding-top:0"><div class="wrap">
+<h2>Where things live</h2>
+<p class="note">Everything is in one folder in your home folder: <code>piy-projects</code>. Each project is its own folder with its own private copy on GitHub.</p>
+<div class="card tw">
+<table class="stack">
+<thead><tr><th>Folder</th><th>What it is</th></tr></thead>
+<tbody id="folders"></tbody>
+</table>
+</div>
+</div></section>
+
+<section class="band" id="get" style="padding-top:0"><div class="wrap">
+<h2>What you have</h2>
+<p class="note">Everything piy-lamp installed, in plain words. Every change is listed in <code>install-log.md</code> in your home base.</p>
+<div class="grid" id="pieces"></div>
+</div></section>
+
+<section class="band" id="habits" style="padding-top:0"><div class="wrap">
+<h2>Good habits</h2>
+<div class="grid">
+<div class="card"><h3>Keep your master key backup</h3><p>It unlocks all your saved keys. If you lose your computer, it's the only way back. Keep it in a password manager, never on GitHub.</p></div>
+<div class="card"><h3>Never paste a key into the chat</h3><p>Say "save my Replicate key" and type it into the small window instead. If one slips into the chat anyway, replace it on the service's website.</p></div>
+<div class="card"><h3>End with "I'm done"</h3><p>Every time. Next session starts from the note it leaves, so you never lose track.</p></div>
+<div class="card"><h3>Read before you run</h3><p>Before you let your agent follow instructions from the internet, paste them into a web chat and ask what they do. Like you did with piy-lamp.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="agents" style="padding-top:0"><div class="wrap">
+<h2>What works in your agent</h2>
+<p class="note">Claude Code gets everything today. Codex has most of the same ideas built in (a rules file, skills, plugins, its own status line), and a later piy-lamp update will use them.</p>
+<div class="card tw">
+<table class="stack">
+<thead><tr><th>Piece</th><th>Claude Code</th><th>Codex</th></tr></thead>
+<tbody id="cmp"></tbody>
+</table>
+</div>
+</div></section>
+
+<section class="band" id="later" style="padding-top:0"><div class="wrap">
+<h2>Later: update or uninstall</h2>
+<div class="grid">
+<div class="card"><h3>Update</h3><p>Tell your genie "update piy-genie". It brings everything up to the latest piy-lamp and keeps your projects, keys and own rules.</p></div>
+<div class="card"><h3>Uninstall</h3><p>Tell your genie "uninstall piy-genie". It takes out only what piy-lamp added. Your projects, keys and GitHub copies stay.</p></div>
+<div class="card"><h3>Stuck?</h3><p>Ask your genie first: "something doesn't work, check piy-genie". It can run the checklist and read the install log. Then bring it to the weekly live AMA on YouTube.</p></div>
+</div>
+<p class="flag">piy-lamp is open and free to use under the MIT licence, with no warranty. You run it on your own computer, and you decide.</p>
+</div></section>
+
+<section class="band promo" id="learn"><div class="wrap">
+<h2>Learn to work with your <mark>AI agent</mark></h2>
+<p class="note">Prompt It Yourself teaches people who don't code to work with Claude Code on their own computer: short animated lessons, and a weekly live AMA.</p>
+<div class="courses" id="courses"></div>
+<div class="cta">
+<a class="main" href="https://learn.promptityourself.com/register/?lp=stories&amp;utm_source=piylamp&amp;utm_medium=referral&amp;utm_campaign=project">Start learning</a>
+<a class="alt" href="https://www.youtube.com/@promptityourself">Watch on YouTube</a>
+<a class="alt" href="https://discord.gg/xrYTbKJMF8">Join the Discord</a>
+</div>
+</div></section>
+</main>
+
+<footer>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Prompt It Yourself"><title>Prompt It Yourself</title><defs><linearGradient id="ground2" x1="0" y1="0" x2=".45" y2="1"><stop offset="0" stop-color="#ffbf45"/><stop offset=".55" stop-color="#f5a524"/><stop offset="1" stop-color="#e8920f"/></linearGradient></defs><g transform="translate(0 0) rotate(0 50 100)"><rect width="100" height="100" rx="17" fill="url(#ground2)"/><g transform="translate(5 5) scale(.9)"><g transform="translate(26.5 36) rotate(0) scale(1 1) translate(-26.5 -36)"><path fill="#0f0f10" transform="translate(9.118 53) scale(0.050898 -0.050898)" d="M54 0V668H361Q433 668 494.0 645.0Q555 622 592.0 573.0Q629 524 629 446Q629 368 592.0 318.5Q555 269 494.0 246.0Q433 223 361 223H224V0ZM224 367H358Q396 367 423.0 385.5Q450 404 450 446Q450 487 423.0 505.5Q396 524 358 524H224Z"/></g><g transform="translate(75 36) rotate(0) scale(1 1) translate(-75 -36)"><path fill="#0f0f10" transform="translate(57.593 53) scale(0.050898 -0.050898)" d="M257 0V262L0 668H199L341 423L484 668H684L427 262V0Z"/></g><path fill="none" stroke="#0f0f10" stroke-width="9" stroke-linecap="round" transform="translate(50.3 57) scale(1 1) translate(-50.3 -57)" d="M50.3 14V57"/><path fill="#0f0f10" stroke="#0f0f10" stroke-width="9" stroke-linejoin="round" d="M25 67Q50 90 75 67Q50 90 25 67Z"/></g></g></svg><span><a href="https://promptityourself.com/?utm_source=piylamp&amp;utm_medium=referral&amp;utm_campaign=project">Made by Prompt It Yourself</a></span>
+<span class="socials"><a href="https://github.com/promptityourself">GitHub</a><a href="https://www.youtube.com/@promptityourself">YouTube</a><a href="https://www.reddit.com/r/PromptItYourself/">Reddit</a><a href="mailto:contact@promptityourself.com">contact@promptityourself.com</a></span>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const prompts=[
+['Start something new','Start a new project called my-recipes: a simple page where I can save my favourite recipes and search them.'],
+['Come back to a project','Open my-recipes.'],
+['Ask for an explanation','Explain step by step how my-recipes saves the recipes. Make me a page.'],
+['Save a key for a service','Save my Replicate key.'],
+['Check for leaked keys','Check my-recipes for leaked keys.'],
+['Finish for today',"I'm done."],
+['See your projects','List my projects and what each one does.'],
+['Keep it up to date','Update piy-genie.']];
+document.getElementById('prompts').innerHTML=prompts.map(([h,p],i)=>`<div class="card"><h3>${h}</h3><div class="bar2" style="margin-top:4px"><span></span><button data-copy="p${i}">Copy</button></div><pre id="p${i}">${p}</pre></div>`).join('');
+const folders=[
+['piy-projects/piy-genie','Your home base. Start here every time. Rules, tools, this page, and the install log.'],
+['piy-projects/piy-sops','Your key safe. The locked file of keys; its private GitHub copy holds only the locked version.'],
+['piy-projects/piy-aladin','The demo project from the test drive. Play with it, change it, break it.'],
+['piy-projects/<your-project>','Every new project gets its own folder here, made by your genie.']];
+document.getElementById('folders').innerHTML=folders.map(([f,d])=>`<tr><td><code>${f.replace('<','&lt;').replace('>','&gt;')}</code></td><td>${d}</td></tr>`).join('');
+for(const b of document.querySelectorAll('[data-copy]'))b.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}
+ setTimeout(()=>b.textContent='Copy',1600)});
+const pieces=[
+['Plain-language rules','Your agent explains in everyday words, decides the technical things itself, and asks you only about money, deleting your work, making things public or signing in.'],
+['Key safe','Passwords for online services (API keys) live in one locked file. You type them into a small window; they never show in the chat.'],
+['Saving to GitHub','Every project gets its own private copy on GitHub, saved automatically.'],
+['End of session','Say "I\'m done": it tidies up, writes a note for next time and saves everything.'],
+['Tab opener','"Open my-project" opens it in a new terminal tab with your agent ready.'],
+['The piy-genie command','Type piy-genie in any terminal to come back to your home base.'],
+['Browser tester','Your agent can open the pages it builds in a real browser and check them.'],
+['Explanation pages','Ask for a step-by-step explanation and you get a page, not a wall of text.'],
+['One tool installer','mise installs Python, Node.js and friends the same way on every computer.']];
+$('pieces').innerHTML=pieces.map(([h,p])=>`<div class="card"><h3>${h}</h3><p>${p}</p></div>`).join('');
+const Y='<span class="y">Yes</span>';
+const cmp=[
+['Plain-language rules',Y+' (its personal rules file)',Y+' (its AGENTS.md)'],
+['Key safe, GitHub saving, end of session',Y,Y+' (through the rules)'],
+['Tab opener and piy-genie command',Y,Y],
+['Browser tester',Y,Y],
+['Automatic safety mode',Y+': auto mode, a safety checker decides on harmless actions',Y+': its default mode, which works inside the project folder'],
+['Status line under the chat',Y+', piy-lamp\'s own','<span class="soon">Codex has its own built-in one</span>'],
+['Code checkers, design helper, security check',Y+' (official plugins)','<span class="soon">Not yet: Codex has plugins, coming after testing</span>'],
+['Explanation pages',Y+': pages inside the Claude app','A web page opened in your browser']];
+$('cmp').innerHTML=cmp.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+const u='utm_source=piylamp&utm_medium=referral&utm_campaign=project';
+const courses=[
+['Fundamentals, Part 1','40 lessons, 2 h 20 min','fundamentals-part-1'],
+['Fundamentals, Part 2','28 lessons, 1 h 45 min','fundamentals-part-2'],
+['Fundamentals, Part 3','8 lessons, 32 min','fundamentals-part-3']];
+$('courses').innerHTML=courses.map(([t,d,s])=>`<a href="https://promptityourself.com/courses/${s}/?${u}"><b>${t}</b><span>${d}</span></a>`).join('');
+}
+</script>
+</body>
+</html>

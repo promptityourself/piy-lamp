@@ -8,6 +8,7 @@ ones, and keep my helpers up to date.
 - `tools/`, `skills/` and `rules.md` come from piy-lamp and are replaced on every update.
   Everything else here is mine.
 - To open a project: `python "$HOME/piy-projects/piy-genie/tools/piy_open.py" open <name>`.
-- Explanation pages that don't live in the chat app are saved in `explained/`.
+- Explanation pages that don't live in the chat app are saved in `explained/`. The welcome page
+  (`explained/piy-genie-welcome-explained.html`) comes from piy-lamp and is refreshed on updates.
 - To update piy-genie: read https://github.com/promptityourself/piy-lamp/blob/main/INSTALL.md
   and follow it.

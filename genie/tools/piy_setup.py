@@ -12,6 +12,7 @@ The agent following INSTALL.md runs these. Every command is safe to run again.
   python piy_setup.py shell                      the piy-genie and piy-open commands, and PATH
   python piy_setup.py claude-extras              status line and skills for Claude Code
   python piy_setup.py check                      the final checklist (exit code 0 = all core pieces fine)
+  python piy_setup.py welcome                    open the welcome page in the browser
   python piy_setup.py log "<what was done>"      add a line to piy-genie's install log
   python piy_setup.py uninstall                  take out what piy-lamp added (keeps projects and keys)
 
@@ -463,6 +464,22 @@ def cmd_check():
     return 0 if not missing else 1
 
 
+# ---------- welcome ----------
+
+WELCOME = HUB / "explained" / "piy-genie-welcome-explained.html"
+
+
+def cmd_welcome():
+    if not WELCOME.exists():
+        say("The welcome page is missing: copy piy-lamp's files again.")
+        return 1
+    if not SANDBOX:
+        import webbrowser
+        webbrowser.open(WELCOME.resolve().as_uri())
+    say(f"Opened the welcome page in the browser: {WELCOME}")
+    return 0
+
+
 # ---------- plan ----------
 
 def cmd_plan(agent=None):
@@ -608,6 +625,7 @@ def main(argv):
         ("shell", 1): lambda: cmd_shell(),
         ("claude-extras", 1): lambda: cmd_claude_extras(),
         ("check", 1): lambda: cmd_check(),
+        ("welcome", 1): lambda: cmd_welcome(),
     }
     job = jobs.get((argv[0] if argv else "", len(argv)))
     if not job:
