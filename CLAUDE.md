@@ -46,3 +46,6 @@ emails, keys, paths with a username, or the owner's own projects.
   test (2026-12-26)
 
 ## Tried, didn't work
+
+- Installing TypeScript and its checker as two separate mise tools: mise keeps each one apart, so the
+  checker can't find TypeScript. Both go in with one `npm install -g` instead (2026-12-27)

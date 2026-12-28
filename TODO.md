@@ -4,6 +4,7 @@
 - The first real student-style install worked from start to first own project, in about 10 minutes
   (2026-12-26, fresh Windows user). Results are in tests/TESTCASES.md.
 - The rough spots it showed are fixed and online. The fixes haven't been through a real install yet.
+- Nothing else is known to be broken. The first two checks below come before showing it to students.
 
 ## What's next
 - In the test account, say "update piy-genie": it tests the update, and the TypeScript checker fix.
@@ -14,4 +15,5 @@
 - Later: Codex test (needs an OpenAI plan); a rename job for piy-open.
 
 ## Clean-up still open
-- After the tests: remove the test account and its shared log folder.
+- After the tests: remove the test account and its shared log folder. Look inside first and ask:
+  it holds real work from the test.
