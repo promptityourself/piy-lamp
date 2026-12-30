@@ -415,7 +415,7 @@ def run_gh(*args, p):
 
 
 # Only GitHub itself is asked, over a safe connection: another site could call itself private.
-GITHUB = re.compile(r"(?i)(?:https://(?:[^/@]*@)?|ssh://git@|git@)github\.com[/:]([\w-]+/[\w.-]+?)(?:\.git)?/?")
+GITHUB = re.compile(r"(?ai)(?:https://(?:[\w.:~%-]*@)?github\.com/|ssh://git@github\.com/|git@github\.com:)([\w-]+/[\w.-]+?)(?:\.git)?/?")
 
 
 def not_private(p):

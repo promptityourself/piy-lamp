@@ -270,7 +270,9 @@ class Saving(Home):
 
     def test_only_github_itself_is_asked(self):
         for url in ("https://elsewhere.invalid/someone/demo.git", "http://github.com/someone/demo.git",
-                    "https://github.com@elsewhere.invalid/someone/demo", "https://elsewhere.invalid/github.com/a/b"):
+                    "https://github.com@elsewhere.invalid/someone/demo", "https://elsewhere.invalid/github.com/a/b",
+                    "https://elsewhere.invalid#@github.com/a/b", "https://elsewhere.invalid?@github.com/a/b",
+                    "https://elsewhere.invalid\\@github.com/a/b", "https://g\u0131thub.com/a/b"):
             with self.subTest(url):
                 r = self.upload_to_github("true", url)
                 self.assertEqual(r.returncode, 4, r.stdout)
