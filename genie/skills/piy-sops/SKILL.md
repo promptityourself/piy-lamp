@@ -86,23 +86,17 @@ Code asks `piy-sops get` when it runs. Never write a key into code, `.env` files
 
 ### A computer without the old master key
 
-If piy-sops says the master key is missing, or can't open the locked file, the old keys can't be
-opened on this computer. Don't try to put the old master key back: make a new one, and the user
-saves fresh API keys. In this order:
+The old keys can't be opened there. Don't try to put the old master key back: make a new one, and
+the user saves fresh API keys.
 
-1. Run `piy-sops list` and remember the names (it works without the master key).
-2. Tell the user: "Your saved API keys can't be opened on this computer. I'll make a new master key,
-   and you save fresh API keys. The old locked file stays here, just under another name."
-3. In `~/piy-projects/piy-sops`, rename `keys.sops.json` to `keys.sops.old-<date>.json` (add a number
-   if that name is taken). Move it aside, never delete it. If a master key file exists but doesn't fit,
-   rename that one too, in its own folder (`keys.old-<date>.txt`), and never delete it or move it
-   into a project.
-4. Run `piy-sops master-key`: it makes the new master key and shows it in a small window, for a backup.
-5. For each name from step 1 they still use: the user makes a new key on that service's website, then
-   you run `piy-sops set <name>`. One at a time.
-6. Save and upload piy-sops, with the old file under its new name. If the user still uses another
-   computer with the old master key, tell them in one line: it keeps working there, but keys saved
-   there can't be uploaded to the same GitHub copy any more.
+1. Note the names from `piy-sops list` (it works without the master key), and tell the user what
+   happens in plain words.
+2. Rename `keys.sops.json` to `keys.sops.old-<date>.json`: move it aside, never delete it. Same for
+   a master key file that doesn't fit, in its own folder.
+3. `piy-sops master-key` makes the new one and shows it for a backup. Then `piy-sops set <name>` for
+   each key they still use.
+4. Save and upload. Another computer with the old master key keeps working, but can't upload its
+   keys to this GitHub copy any more: tell the user if they have one.
 
 ## Security check ("review this project", "check for leaked keys")
 

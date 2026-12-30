@@ -25,10 +25,8 @@ PROJECT_MARKERS = (".git", "CLAUDE.md", "TODO.md", "package.json", "mise.toml", 
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", ".next"}
 TEMP_NAME = re.compile(r"(^|[._-])(tmp|temp|scratch|test|debug|old|copy|backup)([._-]|\d|$)|\.(bak|log|orig|swp)$|~$", re.I)
 
-# A line that says it's an example excuses a password-like word, never a real kind of key.
-EXAMPLE = "marked as an example"
+# A made-up key says so inside the key itself.
 FAKE_VALUE = re.compile(r"(?i)example|your|placeholder|x{4}|changeme")
-EXAMPLE_MARK = re.compile(r"(?i)made[ -]up|\bexample\b|\bfake\b|\bdummy\b|\bsample\b|not a real")
 
 KEY_PATTERNS = [
     ("Anthropic/OpenAI key", re.compile(r"\bsk-(?:ant-|proj-)?[A-Za-z0-9_\-]{20,}")),
@@ -266,11 +264,8 @@ def find_keys(text):
     for kind, rx in KEY_PATTERNS:
         for m in rx.finditer(text):
             value = m.group(m.lastindex or 0)
-            line = text[text.rfind("\n", 0, m.start()) + 1:text.find("\n", m.end()) % (len(text) + 1)]
             if plausible(kind, value):
-                # An example is shown by `scan`, but doesn't stop a save.
-                label = EXAMPLE if kind == "password or key" and EXAMPLE_MARK.search(line) else kind
-                hits.append((text.count("\n", 0, m.start()) + 1, label))
+                hits.append((text.count("\n", 0, m.start()) + 1, kind))
     return sorted(set(hits))
 
 
@@ -285,7 +280,7 @@ def as_text(data):
     return None
 
 
-def scan_files(p, examples=False):
+def scan_files(p):
     hits = []
     for f in files_to_save(p):
         try:
@@ -297,8 +292,7 @@ def scan_files(p, examples=False):
         except OSError as e:
             raise SystemExit(f"could not search {f.relative_to(p).as_posix()} for keys: {e.strerror}")
         for line, kind in find_keys(text or ""):
-            if (kind == EXAMPLE) == examples:
-                hits.append((f.relative_to(p).as_posix(), line, kind))
+            hits.append((f.relative_to(p).as_posix(), line, kind))
     return hits
 
 
@@ -334,7 +328,7 @@ def scan_unuploaded_history(p):
             size = int(answer[2])
             data = reader.stdout.read(size + 1)[:size]
             if answer[1] == b"blob":
-                hits |= {(name, kind) for _, kind in find_keys(as_text(data) or "") if kind != EXAMPLE}
+                hits |= {(name, kind) for _, kind in find_keys(as_text(data) or "")}
     return sorted(hits)
 
 
@@ -380,8 +374,6 @@ def cmd_scan():
     hits = scan_files(p)
     for path, line, kind in hits:
         out(f"KEY: {path} line {line} ({kind}) - value not shown")
-    for path, line, _ in scan_files(p, examples=True):
-        out(f"EXAMPLE? {path} line {line} says it's an example - make sure it's made up")
     old = scan_unuploaded_history(p)
     for path, kind in old:
         out(f"KEY IN SAVE POINT: an earlier {path} ({kind}) - not uploaded yet")
@@ -422,10 +414,6 @@ def run_gh(*args, p):
         return subprocess.CompletedProcess(args, 1, "", str(e))
 
 
-GITHUB = re.compile(r"(?i)^(?:(?:https|ssh|git)://(?:[^@/]*@)?(?:www\.)?github\.com/|(?:[^@/]*@)?github\.com:)"
-                    r"([\w-]+/[\w.-]+?)(?:\.git)?/?$")
-
-
 def not_private(p):
     """None if every place this uploads to is private, else (exit code, what to say)."""
     r = git("remote", "get-url", "--push", "--all", "origin", cwd=p)
@@ -435,10 +423,7 @@ def not_private(p):
     for url in urls:
         if (p / url).is_dir():
             continue  # a folder on this computer
-        m = GITHUB.match(url)
-        if not m:
-            return 4, "upload failed: could not check that the online copy is private (it is not a plain GitHub address)"
-        v = run_gh("repo", "view", f"github.com/{m.group(1)}", "--json", "isPrivate", "-q", ".isPrivate", p=p)
+        v = run_gh("repo", "view", url, "--json", "isPrivate", "-q", ".isPrivate", p=p)
         answer = v.stdout.strip().lower()
         if v.returncode or answer not in ("true", "false"):
             return 4, f"upload failed: could not check that the GitHub copy is private: {last_line(v)}"

@@ -146,18 +146,13 @@ class Saving(Home):
         (self.project / "a.py").write_text(f"get('https://example.com', '{FAKE}')  # sample\n", encoding="utf-8")
         self.assert_blocked("a.py")
 
-    def test_examples_are_let_through_but_shown(self):
-        (self.project / "a.md").write_text('password = "correct-horse-42"  (example)\nAKIA' 'IOSFODNN7EXAMPLE\n',
-                                           encoding="utf-8")
-        r = self.helper("scan")
-        self.assertEqual(r.returncode, 0, r.stdout)
-        self.assertIn("EXAMPLE? a.md line 1", r.stdout)
+    def test_made_up_keys_are_let_through(self):
+        (self.project / "a.md").write_text('password = "example-horse-42"\nAKIA' 'IOSFODNN7EXAMPLE\n', encoding="utf-8")
         self.assertEqual(self.helper("save", "-m", "x").returncode, 0)
 
-    def test_an_example_line_does_not_excuse_the_lines_after_it(self):
-        (self.project / "a.md").write_text('password = "correct-horse-42"  (example)\n'
-                                           'password = "battery-staple-77"\n', encoding="utf-8")
-        self.assert_blocked("a.md line 2")
+    def test_an_example_line_does_not_hide_a_password(self):
+        (self.project / "a.md").write_text('password = "correct-' 'horse-42"  (example)\n', encoding="utf-8")
+        self.assert_blocked("a.md")
 
     @unittest.skipUnless(sys.platform == "win32", "only Windows looks in the current folder first")
     def test_programs_inside_the_project_are_not_used(self):
@@ -266,13 +261,10 @@ class Saving(Home):
                 r = self.upload_to_github("false", url)
                 self.assertEqual(r.returncode, 5, r.stdout)
                 self.assertIn("not uploaded: the GitHub copy is public", r.stdout)
-                self.assertIn("github.com/someone/demo ", (self.tmp / "gh.log").read_text())
+                self.assertIn(url, (self.tmp / "gh.log").read_text())
 
     def test_unknown_copy_gets_nothing(self):
         r = self.upload_to_github("")
-        self.assertEqual(r.returncode, 4, r.stdout)
-        self.assertIn("upload failed: could not check", r.stdout)
-        r = self.upload_to_github("true", "https://elsewhere.invalid/someone/demo.git")
         self.assertEqual(r.returncode, 4, r.stdout)
         self.assertIn("upload failed: could not check", r.stdout)
 

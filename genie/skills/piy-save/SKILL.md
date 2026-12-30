@@ -95,9 +95,8 @@ true. Write "- Nothing." under an empty part. CLAUDE.md's first line must be exa
 ### 6. Never save a key or password
 Run `helper scan`. For every `KEY:` line, take the value out of the file: replace it in
 code with a call to `piy-sops get <name>` (see the piy-sops skill), and in notes or
-configs with `<removed>`. An `EXAMPLE?` line is a password on a line that says it's made up: look at
-it yourself, and take it out if it could be real. In a made-up key, write "example" inside the key
-itself, or the save stops. Never show the value. If the file is junk, delete it instead.
+configs with `<removed>`. In a made-up key, write "example"
+inside the key itself, or the save stops. Never show the value. If the file is junk, delete it instead.
 Run `helper scan` again until it is clean. The scan also asks `piy-sops` to look for the
 user's saved keys by exact value: remove every `SAVED KEY:` hit the same way.
 `SAVED KEY IN OLD SAVE POINTS`: nothing to do here, just report it (step 7 takes it out of save
