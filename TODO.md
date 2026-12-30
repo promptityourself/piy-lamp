@@ -10,8 +10,9 @@
 - Nothing else is known to be broken. The first two checks below come before showing it to students.
 
 ## What's next
-- Publish the security fixes, only after the user's yes. Then update this PC, also its own copy of the
-  status line in `~/.claude`, and close GitHub issue 2 if the user agrees.
+- Publish the security fixes, only after the user's yes. Then close GitHub issue 2 if the user agrees.
+  The owner's PC already runs them (2026-12-30).
+- Fill the empty results in tests/TESTCASES.md, starting with S (saving) and F4 (new master key).
 - The new way of opening a tab in Ubuntu inside Windows is tested only with a stand-in: try it for real.
 - In the test account, say "update piy-genie": it tests the update, and the TypeScript checker fix.
 - Try the README message in claude.ai and ChatGPT: do both open the link, read all of it, say safe,
