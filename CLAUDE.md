@@ -19,6 +19,9 @@ emails, keys, paths with a username, or the owner's own projects.
 
 ## Decided
 
+- piy-lamp is a simple baseline, and it stays lean. The student's agent is smart: it may fix things and
+  make its own judgment calls. Add a rule, step or special case only when safety needs it (2026-12-30)
+
 - piy-genie never updates itself: only when the user asks, and only after the web-chat check
   (passphrase). The agent downloads the raw INSTALL.md to a file and follows that copy;
   `copy-from --expect-install-sha` ties the download to it.
