@@ -154,6 +154,21 @@ class Saving(Home):
         self.assertIn("EXAMPLE? a.md line 1", r.stdout)
         self.assertEqual(self.helper("save", "-m", "x").returncode, 0)
 
+    def test_an_example_line_does_not_excuse_the_lines_after_it(self):
+        (self.project / "a.md").write_text('password = "correct-horse-42"  (example)\n'
+                                           'password = "battery-staple-77"\n', encoding="utf-8")
+        self.assert_blocked("a.md line 2")
+
+    @unittest.skipUnless(sys.platform == "win32", "only Windows looks in the current folder first")
+    def test_programs_inside_the_project_are_not_used(self):
+        self.env.pop("NoDefaultCurrentDirectoryInExePath", None)
+        shutil.copy(Path(os.environ["SystemRoot"]) / "System32" / "whoami.exe", self.project / "git.exe")
+        (self.project / "piy-sops.cmd").write_text(f'@echo x> "{self.tmp / "ran"}"\n', encoding="utf-8")
+        self.saved_key_stand_in()
+        r = self.helper("save", "--local", "-m", "x")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertFalse((self.tmp / "ran").exists())
+
     def test_utf16_key_in_an_earlier_save_point_is_taken_out(self):
         (self.project / "w.txt").write_bytes(f"{FAKE}\r\n".encode("utf-16"))
         self.git("add", "-A")
@@ -374,6 +389,21 @@ class KeySafe(Home):
         r = self.sops("check", "demo")
         self.assertEqual(r.returncode, 1)
         self.assertIn("history", r.stderr)
+
+    def test_check_finds_utf16_and_odd_lines_in_earlier_save_points(self):
+        project = self.home / "piy-projects" / "demo"
+        project.mkdir(parents=True)
+        self.sops("set", "demo", PIY_SOPS_POPUP_ANSWER="open-sesame-123")
+        env = dict(self.env, **IDENTITY)
+        subprocess.run(["git", "init", "-q", str(project)], check=True)
+        for data, message in (("a\r\nopen-sesame-123\r\n".encode("utf-16"), "wide"), (b"clean", "one"),
+                              (b"x\ropen-sesame-123\n", "odd"), (b"clean", "two")):
+            (project / "a.txt").write_bytes(data)
+            subprocess.run(["git", "-C", str(project), "add", "-A"], check=True)
+            subprocess.run(["git", "-C", str(project), "commit", "-q", "-m", message], env=env, check=True)
+        out = self.sops("check", "demo").stdout
+        self.assertRegex(out, r"commit \w+ wide")
+        self.assertRegex(out, r"commit \w+ odd")
 
     def test_check_names_only_the_save_point_that_added_the_key(self):
         project = self.home / "piy-projects" / "demo"

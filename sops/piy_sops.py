@@ -539,12 +539,12 @@ def search_git(project_dir, secrets):
     env["GIT_TERMINAL_PROMPT"] = "0"
     log = subprocess.run(
         [*safe_git, "log", "--all", "-p", "--no-color", "--no-ext-diff", "--no-textconv",
-         "--no-show-signature", "--format=@@piy-commit %h %s"], capture_output=True, env=env)
+         "--no-show-signature", "--text", "--format=@@piy-commit %h %s"], capture_output=True, env=env)
     if log.returncode:  # a failed search is not a clean one
         raise Problem("Could not search the project's Git history: "
                       + log.stderr.decode("utf-8", "replace").strip()[:300])
     hits, commit = set(), None
-    for line in log.stdout.splitlines():
+    for line in log.stdout.split(b"\n"):  # as Git ends lines
         if line.startswith(b"@@piy-commit "):
             commit = line[len(b"@@piy-commit "):].decode("utf-8", "replace")
         elif not line.startswith(b"+"):
@@ -630,6 +630,8 @@ Short names fill in the defaults: "replicate" means shared_replicate_main.
 
 
 def main(argv):
+    # Windows looks for programs in the current folder first: never run one from a project.
+    os.environ["NoDefaultCurrentDirectoryInExePath"] = "1"
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
     commands = {

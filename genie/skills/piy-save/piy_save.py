@@ -268,9 +268,9 @@ def find_keys(text):
             value = m.group(m.lastindex or 0)
             line = text[text.rfind("\n", 0, m.start()) + 1:text.find("\n", m.end()) % (len(text) + 1)]
             if plausible(kind, value):
-                if kind == "password or key" and EXAMPLE_MARK.search(line):
-                    kind = EXAMPLE  # shown by `scan`, but doesn't stop a save
-                hits.append((text.count("\n", 0, m.start()) + 1, kind))
+                # An example is shown by `scan`, but doesn't stop a save.
+                label = EXAMPLE if kind == "password or key" and EXAMPLE_MARK.search(line) else kind
+                hits.append((text.count("\n", 0, m.start()) + 1, label))
     return sorted(set(hits))
 
 
@@ -535,6 +535,8 @@ def cmd_save(messages, local=False):
 
 
 def main(argv):
+    # Windows looks for programs in the current folder first: never run one from a project.
+    os.environ["NoDefaultCurrentDirectoryInExePath"] = "1"
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
     if argv[:1] == ["check"]:
         return cmd_check()
