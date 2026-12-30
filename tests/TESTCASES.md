@@ -1,7 +1,14 @@
 # piy-lamp test cases
 
-The automatic tests (`tests/test_lamp.py`) check the helpers. These are the hands-on tests,
-run before every video and after big changes. Write the date and result next to each.
+**For the agent working on piy-lamp.** Two kinds of tests:
+
+- **Automatic** (`mise exec -- python -m unittest discover -s tests -v`): run after every change.
+  `test_lamp.py` checks the helpers, `test_review_fixes.py` and `test_security_fixes.py` keep old
+  problems away, `test_welcome.py` checks the welcome page. Fixed a problem? Add a test that fails
+  without the fix.
+- **Hands-on** (the tables below): for what only a real computer and a real person show. Run them
+  before every video and after big changes. An empty result means not tested yet. "Expected" is the
+  goal, not a script: how the agent gets there is its own call. Write the date and result.
 
 Where: a separate, fresh Windows user, never the owner's own account. For a clean
 start, delete the user and create it again.
@@ -81,6 +88,18 @@ start, delete the user and create it again.
 | H7 | New terminal, type `piy-sops list` | Works without a full path | |
 | H8 | Windows without Windows Terminal (older Windows 10) | Opens a new window instead | |
 | H9 | Ubuntu inside Windows (WSL) | New Windows Terminal tab running Ubuntu in the project | |
+
+| H10 | Open a project with the first message `--first; say "hello world" $(x)` | The agent gets it as one message | Windows 2026-12-30: OK in a real tab, with a stand-in for the agent |
+
+## S. Saving (piy-save)
+
+The automatic tests cover all of these with a stand-in for GitHub. Try them once with the real one.
+
+| # | Do | Expected | Result |
+|---|---|---|---|
+| S1 | Put a made-up saved key in a file, say "I'm done" | The agent takes it out, says so without showing it, then saves and uploads | |
+| S2 | Make the project's GitHub copy public, say "I'm done" | Saved on the computer, not uploaded, and it says why | |
+| S3 | Turn the internet off, say "I'm done" | Saved on the computer; the upload problem is noted in TODO.md | |
 
 ## I. More ideas worth testing
 

@@ -46,7 +46,7 @@ KEY_PATTERNS = [
 
 
 def out(line=""):
-    print(line, flush=True)
+    print(re.sub(r"//[^/@\s]*@", "//", line), flush=True)  # an address can hold a sign-in: never show it
 
 
 def git(*args, check=False, cwd=None):
@@ -414,6 +414,10 @@ def run_gh(*args, p):
         return subprocess.CompletedProcess(args, 1, "", str(e))
 
 
+# Only GitHub itself is asked, over a safe connection: another site could call itself private.
+GITHUB = re.compile(r"(?i)(?:https://(?:[^/@]*@)?|ssh://git@|git@)github\.com[/:]([\w-]+/[\w.-]+?)(?:\.git)?/?")
+
+
 def not_private(p):
     """None if every place this uploads to is private, else (exit code, what to say)."""
     r = git("remote", "get-url", "--push", "--all", "origin", cwd=p)
@@ -423,7 +427,10 @@ def not_private(p):
     for url in urls:
         if (p / url).is_dir():
             continue  # a folder on this computer
-        v = run_gh("repo", "view", url, "--json", "isPrivate", "-q", ".isPrivate", p=p)
+        m = GITHUB.fullmatch(url)
+        if not m:
+            return 4, "upload failed: could not check that the copy is private (not a safe GitHub address)"
+        v = run_gh("repo", "view", f"github.com/{m.group(1)}", "--json", "isPrivate", "-q", ".isPrivate", p=p)
         answer = v.stdout.strip().lower()
         if v.returncode or answer not in ("true", "false"):
             return 4, f"upload failed: could not check that the GitHub copy is private: {last_line(v)}"

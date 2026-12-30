@@ -261,12 +261,27 @@ class Saving(Home):
                 r = self.upload_to_github("false", url)
                 self.assertEqual(r.returncode, 5, r.stdout)
                 self.assertIn("not uploaded: the GitHub copy is public", r.stdout)
-                self.assertIn(url, (self.tmp / "gh.log").read_text())
+                self.assertIn("github.com/someone/demo ", (self.tmp / "gh.log").read_text())
 
     def test_unknown_copy_gets_nothing(self):
         r = self.upload_to_github("")
         self.assertEqual(r.returncode, 4, r.stdout)
         self.assertIn("upload failed: could not check", r.stdout)
+
+    def test_only_github_itself_is_asked(self):
+        for url in ("https://elsewhere.invalid/someone/demo.git", "http://github.com/someone/demo.git",
+                    "https://github.com@elsewhere.invalid/someone/demo", "https://elsewhere.invalid/github.com/a/b"):
+            with self.subTest(url):
+                r = self.upload_to_github("true", url)
+                self.assertEqual(r.returncode, 4, r.stdout)
+                self.assertIn("upload failed: could not check", r.stdout)
+                self.assertFalse((self.tmp / "gh.log").exists())
+
+    def test_a_sign_in_inside_the_address_is_never_shown(self):
+        r = self.upload_to_github("false", "https://my-sign-in@github.com/someone/demo.git")
+        shown = r.stdout + self.helper("check").stdout + (self.tmp / "gh.log").read_text()
+        self.assertIn("//github.com/someone/demo", shown)
+        self.assertNotIn("my-sign-in", shown)
 
     def test_a_second_upload_address_is_checked_too(self):
         self.git("config", "remote.origin.pushurl", "https://github.com/someone/public.git")
