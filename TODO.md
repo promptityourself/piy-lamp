@@ -10,12 +10,12 @@
 - Nothing else is known to be broken. The first two checks below come before showing it to students.
 
 ## What's next
-- Close GitHub issue 2 if the user agrees (decided: no window to put the master key back).
-- Fill the empty results in tests/TESTCASES.md, starting with S (saving) and F4 (new master key).
-- The new way of opening a tab in Ubuntu inside Windows is tested only with a stand-in: try it for real.
 - In the test account, say "update piy-genie": it tests the update, and the TypeScript checker fix.
 - Try the README message in claude.ai and ChatGPT: do both open the link, read all of it, say safe,
   give the passphrase and check code, and guide well?
+- Ask the user: close GitHub issue 2 with a short public note? It is still open (decided: no window to put the master key back).
+- Fill the empty results in tests/TESTCASES.md, starting with S (saving) and F4 (new master key).
+- The new way of opening a tab in Ubuntu inside Windows is tested only with a stand-in: try it for real.
 - Test a student without administrator rights, and a computer without Git.
 - After Windows: Ubuntu in WSL, then a Mac when one is available.
 - Later: Codex test (needs an OpenAI plan); a rename job for piy-open.

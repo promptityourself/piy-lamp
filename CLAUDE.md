@@ -58,3 +58,7 @@ emails, keys, paths with a username, or the owner's own projects.
 
 - Installing TypeScript and its checker as two separate mise tools: mise keeps each one apart, so the
   checker can't find TypeScript. Both go in with one `npm install -g` instead (2026-12-27)
+- Letting GitHub's tool judge any upload address in piy-save: another site could call itself private. Only
+  a strict GitHub address is asked about (2026-12-30)
+- Letting a line marked "example" excuse a password: real ones slipped through. A made-up key says
+  "example" inside the key itself (2026-12-30)
