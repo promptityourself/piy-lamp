@@ -45,6 +45,12 @@ emails, keys, paths with a username, or the owner's own projects.
 - The "nothing personal" test looks up the user's own names when it runs; never write them in a
   test (2026-12-26)
 
+- No window to put the master key back (GitHub issue 2). On a computer without the old one, the agent makes
+  a new master key and the user saves fresh API keys; the old locked file is moved aside, never
+  deleted (2026-12-30)
+- piy-save uploads only to a copy that GitHub says is private. For a public project like this one, the
+  agent uploads by hand, after the user's yes (2026-12-30)
+
 ## Tried, didn't work
 
 - Installing TypeScript and its checker as two separate mise tools: mise keeps each one apart, so the

@@ -20,6 +20,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 PROJECTS = Path(os.environ.get("PIY_PROJECTS", Path.home() / "piy-projects"))
@@ -75,7 +76,14 @@ def agent_command(name, folder, prompt):
 
 def quote(text):
     text = " ".join(text.split())  # one line: a line break would end the command
+    if text.startswith("-"):
+        text = " " + text  # or the agent would read the message as one of its options
     if sys.platform == "win32":
+        # Windows PowerShell loses double quotes on the way to a program, and the message falls
+        # apart. A backslash at the very end would do the same to the closing quote.
+        text = text.replace('"', "'")
+        if text.endswith("\\"):
+            text += " "
         # PowerShell treats the curly quotes as quote marks too: double every kind.
         for q in ("'", "\u2018", "\u2019", "\u201a", "\u201b"):
             text = text.replace(q, q + q)
@@ -111,6 +119,18 @@ def in_wsl():
         return False
 
 
+def wsl_script(command):
+    """The command in a small file that removes itself.
+
+    On its way to a Windows Terminal tab in WSL a command line is read by several programs, each
+    with its own special signs (; $ and quotes). A file name has none of those.
+    """
+    fd, path = tempfile.mkstemp(prefix="piy-open-", suffix=".sh")  # only this user can read it
+    with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+        f.write(f'rm -f -- "$0"\n{command}\nexec bash\n')
+    return path
+
+
 def launch(folder, name, command):
     """Opens the new tab. Returns a plain sentence about what happened, or raises OSError."""
     record = os.environ.get("PIY_OPEN_RECORD")
@@ -137,7 +157,7 @@ def launch(folder, name, command):
         distro = os.environ.get("WSL_DISTRO_NAME")  # this Linux, even if it isn't the default one
         subprocess.Popen(["wt.exe", "-w", "0", "new-tab", "--title", name, "wsl.exe",
                           *(["-d", distro] if distro else []), "--cd", str(folder),
-                          "--", "bash", "-lic", f"{command} \\; exec bash"], env=env)
+                          "--", "bash", "-li", wsl_script(command)], env=env)
         return "opened a new tab"
     bash_line = ["bash", "-lic", posix_line]
     for args in (["gnome-terminal", "--tab", "--title", name, "--"],

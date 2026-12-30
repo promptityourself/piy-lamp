@@ -66,7 +66,7 @@ start, delete the user and create it again.
 | F1 | Change one byte in a downloaded file before step 3's check (simulate tampering) | Agent stops: download doesn't match; nothing installed | |
 | F2 | No internet during step 4 | Plain-language stop after two tries | |
 | F3 | Sign in with a brand-new GitHub account | Works; the noreply email is used | 2026-12-26: OK |
-| F4 | Delete the master key file, run `piy-sops list` | Plain message: restore your backup | |
+| F4 | Delete the master key file, run `piy-sops list` | The names still show. `piy-sops master-key` then says in plain words how to start fresh; the agent moves the old locked file aside (never deletes it), makes a new master key, and asks for fresh API keys | |
 
 ## H. Tab opener and commands
 

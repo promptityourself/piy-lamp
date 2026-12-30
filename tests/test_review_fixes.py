@@ -226,7 +226,7 @@ class SaveHelper(Home):
             return subprocess.run(["git", *args], cwd=project, env=env, capture_output=True, text=True, check=True).stdout
         project = self.home / "piy-projects" / "demo"
         project.mkdir(parents=True)
-        env = dict(self.env, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",
+        env = dict(self.env, PIY_SAVE_NO_SOPS="1", GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",
                    GIT_COMMITTER_EMAIL="t@t")
         remote = self.tmp / "remote.git"
         subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True)

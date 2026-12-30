@@ -95,11 +95,14 @@ true. Write "- Nothing." under an empty part. CLAUDE.md's first line must be exa
 ### 6. Never save a key or password
 Run `helper scan`. For every `KEY:` line, take the value out of the file: replace it in
 code with a call to `piy-sops get <name>` (see the piy-sops skill), and in notes or
-configs with `<removed>`. A made-up example on a teaching page is fine if its line says
-so ("made up", "example", "fake"): the scan skips those. Never show the value. If the file is junk, delete it instead.
+configs with `<removed>`. An `EXAMPLE?` line is a password on a line that says it's made up: look at
+it yourself, and take it out if it could be real. In a made-up key, write "example" inside the key
+itself, or the save stops. Never show the value. If the file is junk, delete it instead.
 Run `helper scan` again until it is clean. The scan also asks `piy-sops` to look for the
 user's saved keys by exact value: remove every `SAVED KEY:` hit the same way.
-`SAVED KEY IN OLD SAVE POINTS` can't be taken out: just report it.
+`SAVED KEY IN OLD SAVE POINTS`: nothing to do here, just report it (step 7 takes it out of save
+points that were never uploaded). `SAVED KEYS: could not search`: go on; step 7 saves on this
+computer but doesn't upload. Say so in the final message.
 Note each key for the final message: "A key was in <file>: I took it out." Add "Replace
 that key to be safe: piy-sops can help." when it was a saved key (`SAVED KEY`) or was
 already on GitHub.
@@ -114,7 +117,8 @@ Run `helper save -m "<one plain sentence about what changed>"`. Add one more
 `-m "<line>"` for each attribution line the session's commit instructions ask for
 (like `Co-Authored-By: ...`). The helper:
 - makes the save point (git commit), even for a project with no save points yet;
-- uploads with a normal push, never forced;
+- searches for keys again itself, also the user's saved ones;
+- uploads with a normal push, never forced, and only to a copy GitHub says is private;
 - with no GitHub copy yet, makes a **private** one named after the folder and uploads.
 
 Read its last line:
@@ -125,7 +129,9 @@ Read its last line:
   has newer work from somewhere else: bring it into this computer first, then upload.`
   Then run `helper save --local -m "Note that the upload didn't work."` (saves that note
   without trying again). Report it in one line in the final message.
-- `not saved` or `not uploaded`: report it in one line.
+- `not uploaded: the GitHub copy is public`: don't upload it another way. Say in one line: "Saved on
+  this computer. The GitHub copy is public, so I didn't upload it: tell me if you want that."
+- Any other `not saved`, `not uploaded` or `could not search`: report it in one line.
 
 ### 8. Last message
 Short, plain, no technical words:

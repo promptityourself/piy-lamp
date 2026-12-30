@@ -23,9 +23,11 @@ from pathlib import Path
 HEADER = "Read TODO.md first."
 PROJECT_MARKERS = (".git", "CLAUDE.md", "TODO.md", "package.json", "mise.toml", "pyproject.toml")
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", ".next"}
-MAX_FILE = 2_000_000
 TEMP_NAME = re.compile(r"(^|[._-])(tmp|temp|scratch|test|debug|old|copy|backup)([._-]|\d|$)|\.(bak|log|orig|swp)$|~$", re.I)
 
+# A line that says it's an example excuses a password-like word, never a real kind of key.
+EXAMPLE = "marked as an example"
+FAKE_VALUE = re.compile(r"(?i)example|your|placeholder|x{4}|changeme")
 EXAMPLE_MARK = re.compile(r"(?i)made[ -]up|\bexample\b|\bfake\b|\bdummy\b|\bsample\b|not a real")
 
 KEY_PATTERNS = [
@@ -39,9 +41,9 @@ KEY_PATTERNS = [
     ("private key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     ("age master key", re.compile(r"AGE-SECRET-KEY-1[0-9A-Z]{50,}")),
     ("password or key", re.compile(
-        r"""(?i)[\w-]*(?:api[_-]?key|secret|token|password|passwd|pwd)[\w-]*["']?\s*[:=]\s*["']([^"'\s]{12,})["']""")),
+        r"""(?i)(?:api[_-]?key|secret|token|password|passwd|pwd)[\w-]*["']?\s*[:=]\s*["']([^"'\s]{12,})["']""")),
     ("password or key", re.compile(
-        r"""(?m)^\s*(?:export\s+)?[A-Z0-9_]*(?:KEY|SECRET|TOKEN|PASSWORD)[A-Z0-9_]*\s*=\s*([^\s"'$]{12,})\s*$""")),
+        r"""(?m)^[ \t]*(?:export[ \t]+)?[A-Z0-9_]*(?:KEY|SECRET|TOKEN|PASSWORD)[A-Z0-9_]*\s*=\s*([^\s"'$]{12,})\s*$""")),
 ]
 
 
@@ -236,6 +238,8 @@ def cmd_notes():
 def files_to_save(p):
     if own_git(p):
         r = git("ls-files", "-co", "--exclude-standard", "-z", cwd=p)
+        if r.returncode:
+            raise SystemExit(f"could not search the files for keys: {last_line(r)}")
         names = [n for n in r.stdout.split("\0") if n]
         return [p / n for n in names if (p / n).is_file()]
     found = []
@@ -246,10 +250,12 @@ def files_to_save(p):
 
 
 def plausible(kind, value):
+    if FAKE_VALUE.search(value):
+        return False
     if kind != "password or key":
         return True
     low = value.lower()
-    if any(w in low for w in ("example", "your", "placeholder", "xxxx", "changeme", "piy-sops", "process.env", "getenv")):
+    if any(w in low for w in ("piy-sops", "process.env", "getenv")):
         return False
     return bool(re.search(r"[A-Za-z]", value) and re.search(r"\d", value))
 
@@ -261,67 +267,98 @@ def find_keys(text):
         for m in rx.finditer(text):
             value = m.group(m.lastindex or 0)
             line = text[text.rfind("\n", 0, m.start()) + 1:text.find("\n", m.end()) % (len(text) + 1)]
-            if EXAMPLE_MARK.search(line):
-                continue  # a made-up example on a teaching page; real saved keys are found by piy-sops
             if plausible(kind, value):
+                if kind == "password or key" and EXAMPLE_MARK.search(line):
+                    kind = EXAMPLE  # shown by `scan`, but doesn't stop a save
                 hits.append((text.count("\n", 0, m.start()) + 1, kind))
     return sorted(set(hits))
 
 
-def scan_files(p):
+def as_text(data):
+    """A file's text, or None for pictures, programs and the like."""
+    head = data[:4096]
+    if b"\0" not in head:
+        return data.decode("utf-8", "replace")
+    # UTF-16 (Windows makes such text files): plain letters have an empty byte beside them.
+    if head.startswith((b"\xff\xfe", b"\xfe\xff")) or head.count(0) > len(head) * 0.3:
+        return data.replace(b"\0", b"").decode("utf-8", "replace")
+    return None
+
+
+def scan_files(p, examples=False):
     hits = []
     for f in files_to_save(p):
         try:
-            if f.stat().st_size > MAX_FILE:
-                continue
-            data = f.read_bytes()
-        except OSError:
-            continue
-        if b"\0" in data[:4096]:
-            continue
-        for line, kind in find_keys(data.decode("utf-8", "replace")):
-            hits.append((f.relative_to(p).as_posix(), line, kind))
+            with open(f, "rb") as opened:
+                head = opened.read(4096)
+                if as_text(head) is None:
+                    continue  # don't read a whole video
+                text = as_text(head + opened.read())
+        except OSError as e:
+            raise SystemExit(f"could not search {f.relative_to(p).as_posix()} for keys: {e.strerror}")
+        for line, kind in find_keys(text or ""):
+            if (kind == EXAMPLE) == examples:
+                hits.append((f.relative_to(p).as_posix(), line, kind))
     return hits
 
 
-def scan_unuploaded_history(p):
-    """Keys inside save points that would be uploaded now."""
+def waiting(p, *options):
+    """What `git rev-list` says about save points that were never uploaded anywhere."""
     if not own_git(p) or git("rev-parse", "--verify", "-q", "HEAD", cwd=p).returncode:
         return []
-    # Only save points that exist on no remote (never uploaded anywhere).
-    log = git("log", "-p", "--no-color", "--no-ext-diff", "--format=@@commit %h", "HEAD", "--not", "--remotes",
-              cwd=p).stdout
-    hits, commit = set(), "?"
-    for line in log.splitlines():
-        if line.startswith("@@commit "):
-            commit = line.split()[1]
-        elif line.startswith("+") and not line.startswith("+++"):
-            for _, kind in find_keys(line[1:]):
-                hits.add((commit, kind))
+    r = git("rev-list", *options, "HEAD", "--not", "--remotes", cwd=p)
+    if r.returncode:
+        raise SystemExit(f"could not search the save points for keys: {last_line(r)}")
+    return r.stdout.splitlines()
+
+
+def scan_unuploaded_history(p):
+    """[(file, kind)] for keys inside save points that would be uploaded now."""
+    objects = [l.partition(" ")[::2] for l in waiting(p, "--objects")]
+    objects = [(code, name) for code, name in objects if name]  # the others are not files
+    if not objects:
+        return []
+    hits = set()
+    with subprocess.Popen(["git", "cat-file", "--batch"], cwd=p, stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as reader:
+        assert reader.stdin and reader.stdout
+        for code, name in objects:
+            try:
+                reader.stdin.write(code.encode() + b"\n")
+                reader.stdin.flush()
+            except OSError:
+                pass  # Git stopped: the empty answer below says so
+            answer = reader.stdout.readline().split()  # code, type, size
+            if len(answer) != 3:
+                raise SystemExit(f"could not search the save points for keys: {name} can't be read")
+            size = int(answer[2])
+            data = reader.stdout.read(size + 1)[:size]
+            if answer[1] == b"blob":
+                hits |= {(name, kind) for _, kind in find_keys(as_text(data) or "") if kind != EXAMPLE}
     return sorted(hits)
 
 
-def piy_sops_check(p):
+def saved_keys(p):
     """The user's saved keys, searched by exact value with `piy-sops check`.
 
-    Returns (lines to show, problem found). piy-sops prints names and places, never values.
+    Returns (hits, why it didn't work). A hit is (key name, file, "") or (key name, "", save point).
+    piy-sops prints names and places, never values.
     """
     if os.environ.get("PIY_SAVE_NO_SOPS"):
-        return [], False
+        return [], ""
     launcher = Path.home() / "piy-projects" / "piy-sops" / "bin" / ("piy-sops.cmd" if os.name == "nt" else "piy-sops")
     found = shutil.which("piy-sops.cmd") or shutil.which("piy-sops")
-    if found:
-        cmd = [found]
-    elif launcher.exists():
-        cmd = [str(launcher)]
-    else:
-        return ["SAVED KEYS: not checked (piy-sops not found)"], False
+    if not found and not launcher.exists():
+        out("SAVED KEYS: not checked (piy-sops is not installed)")
+        return [], ""
     try:
-        r = subprocess.run([*cmd, "check", str(p)], capture_output=True, text=True,
+        r = subprocess.run([found or str(launcher), "check", str(p)], capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=300)
     except (OSError, subprocess.TimeoutExpired) as e:
-        return [f"SAVED KEYS: not checked ({e})"], False
-    lines = []
+        return [], str(e)
+    if "Security check of" not in r.stdout:
+        return [], last_line(r)
+    hits = []
     for l in r.stdout.splitlines():
         m = re.match(r"\s+- (.+?): (project file|Git/GitHub history): (.+)$", l)
         if not m:
@@ -332,12 +369,10 @@ def piy_sops_check(p):
                 where = Path(where).resolve().relative_to(p).as_posix()
             except ValueError:
                 pass
-            lines.append(f"SAVED KEY: {name} is in {where} - value not shown")
+            hits.append((name, where, ""))
         else:
-            lines.append(f"SAVED KEY IN OLD SAVE POINTS: {name} ({where}) - replace this key")
-    if "Security check of" not in r.stdout:
-        return [f"SAVED KEYS: not checked ({last_line(r)})"], False
-    return lines, bool(lines)
+            hits.append((name, "", where))
+    return hits, ""
 
 
 def cmd_scan():
@@ -345,15 +380,20 @@ def cmd_scan():
     hits = scan_files(p)
     for path, line, kind in hits:
         out(f"KEY: {path} line {line} ({kind}) - value not shown")
+    for path, line, _ in scan_files(p, examples=True):
+        out(f"EXAMPLE? {path} line {line} says it's an example - make sure it's made up")
     old = scan_unuploaded_history(p)
-    for commit, kind in old:
-        out(f"KEY IN SAVE POINT: {commit} ({kind}) - not uploaded yet")
-    sops_lines, sops_hit = piy_sops_check(p)
-    for l in sops_lines:
-        out(l)
-    if sops_hit:
-        return 1
-    if not hits and not old:
+    for path, kind in old:
+        out(f"KEY IN SAVE POINT: an earlier {path} ({kind}) - not uploaded yet")
+    saved, failed = saved_keys(p)
+    for name, path, point in saved:
+        if path:
+            out(f"SAVED KEY: {name} is in {path} - value not shown")
+        else:
+            out(f"SAVED KEY IN OLD SAVE POINTS: {name} ({point}) - replace this key")
+    if failed:
+        out(f"SAVED KEYS: could not search ({failed})")
+    if not hits and not old and not saved and not failed:
         out("scan: no keys or passwords found")
         return 0
     return 1
@@ -382,8 +422,37 @@ def run_gh(*args, p):
         return subprocess.CompletedProcess(args, 1, "", str(e))
 
 
+GITHUB = re.compile(r"(?i)^(?:(?:https|ssh|git)://(?:[^@/]*@)?(?:www\.)?github\.com/|(?:[^@/]*@)?github\.com:)"
+                    r"([\w-]+/[\w.-]+?)(?:\.git)?/?$")
+
+
+def not_private(p):
+    """None if every place this uploads to is private, else (exit code, what to say)."""
+    r = git("remote", "get-url", "--push", "--all", "origin", cwd=p)
+    urls = r.stdout.split("\n")[:-1]
+    if r.returncode or not urls:
+        return 4, f"upload failed: {last_line(r)}"
+    for url in urls:
+        if (p / url).is_dir():
+            continue  # a folder on this computer
+        m = GITHUB.match(url)
+        if not m:
+            return 4, "upload failed: could not check that the online copy is private (it is not a plain GitHub address)"
+        v = run_gh("repo", "view", f"github.com/{m.group(1)}", "--json", "isPrivate", "-q", ".isPrivate", p=p)
+        answer = v.stdout.strip().lower()
+        if v.returncode or answer not in ("true", "false"):
+            return 4, f"upload failed: could not check that the GitHub copy is private: {last_line(v)}"
+        if answer == "false":
+            return 5, "not uploaded: the GitHub copy is public, so everyone could read it. Saved on this computer only"
+    return None
+
+
 def upload(p):
     if has_remote(p):
+        problem = not_private(p)
+        if problem:
+            out(problem[1])
+            return problem[0]
         r = git("push", "-u", "origin", "HEAD", cwd=p)
         if r.returncode:
             out(f"upload failed: {last_line(r)}")
@@ -418,10 +487,20 @@ def cmd_save(messages, local=False):
         for path, line, kind in hits:
             out(f"not saved: KEY in {path} line {line} ({kind}) - take it out first")
         return 1
-    if scan_unuploaded_history(p):
+    saved, failed = saved_keys(p)
+    # A file Git leaves out (like a log) is not saved, so a key there is for `scan` to report.
+    in_files = [(name, path) for name, path, _ in saved
+                if path and git("check-ignore", "-q", "--", path, cwd=p).returncode != 0]
+    if in_files:
+        for name, path in in_files:
+            out(f"not saved: SAVED KEY {name} is in {path} - take it out first")
+        return 1
+    not_uploaded = waiting(p)
+    points = [m.group(1) for _, _, point in saved if (m := re.match(r"commit ([0-9a-f]+)", point))]
+    if scan_unuploaded_history(p) or any(c.startswith(s) for c in not_uploaded for s in points):
         # The files are clean now, but a save point that never left this computer still
         # holds a key. Merge those save points into one: every file stays as it is.
-        pending = git("rev-list", "--reverse", "HEAD", "--not", "--remotes", cwd=p).stdout.split()
+        pending = not_uploaded[::-1]  # oldest first
         stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
         # A local backup of the old save points (never uploaded: Git doesn't push this name).
         git("update-ref", f"refs/piy-save/backup-{stamp}", "HEAD", cwd=p, check=True)
@@ -443,12 +522,15 @@ def cmd_save(messages, local=False):
         out("saved: nothing new to save, uploading what is there")
     old = scan_unuploaded_history(p)
     if old:
-        for commit, kind in old:
-            out(f"not uploaded: a key ({kind}) is in save point {commit}")
+        for path, kind in old:
+            out(f"not uploaded: a key ({kind}) is in an earlier {path}")
         return 1
     if local:
         out("not uploaded: saved on this computer only (as asked)")
         return 0
+    if failed:
+        out(f"not uploaded: could not search for your saved keys ({failed})")
+        return 1
     return upload(p)
 
 

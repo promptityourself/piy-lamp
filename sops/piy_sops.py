@@ -128,7 +128,9 @@ def need_master_key():
     if not master_key_file().exists():
         raise Problem(
             f"The master key is missing. It should be at {master_key_file()}. "
-            "Put your backup copy of the master key back there."
+            "Without it the locked keys can't be opened on this computer. To start fresh: move "
+            f"{store_file().name} aside (rename it, never delete it), run piy-sops master-key to make "
+            "a new master key, then save fresh API keys. The piy-sops skill has the steps."
         )
 
 
@@ -164,9 +166,9 @@ def read_names():
 
 
 def unlock_all():
-    need_master_key()
     if not store_file().exists():
         return {}
+    need_master_key()
     out = run(["sops", "decrypt", "--input-type", "json", "--output-type", "json",
                str(store_file())]).stdout
     return {k: v for k, v in json.loads(out).items() if k != "sops"}
@@ -507,15 +509,17 @@ def places_to_search(project_dir):
 
 
 def secrets_to_find():
-    """[(name, is_previous, [byte patterns])] for every saved value."""
+    """[(name, is_previous, {byte pattern: what --clean puts there})] for every saved value."""
     found = []
     for name, entry in unlock_all().items():
         for field, previous in (("value", False), ("previous", True)):
             value = entry.get(field)
             if not value or len(value) < MIN_SEARCH_LENGTH:
                 continue
-            patterns = {value.encode(), json.dumps(value)[1:-1].encode()}  # chat logs are JSON
-            found.append((name, previous, sorted(patterns)))
+            patterns = {text.encode(encoding): REMOVED.encode(encoding)
+                        for text in (value, json.dumps(value)[1:-1])  # chat logs are JSON
+                        for encoding in ("utf-8", "utf-16-le", "utf-16-be")}  # some Windows files are UTF-16
+            found.append((name, previous, patterns))
     return found
 
 
@@ -535,11 +539,16 @@ def search_git(project_dir, secrets):
     env["GIT_TERMINAL_PROMPT"] = "0"
     log = subprocess.run(
         [*safe_git, "log", "--all", "-p", "--no-color", "--no-ext-diff", "--no-textconv",
-         "--format=@@piy-commit %h %s"], capture_output=True, env=env)
+         "--no-show-signature", "--format=@@piy-commit %h %s"], capture_output=True, env=env)
+    if log.returncode:  # a failed search is not a clean one
+        raise Problem("Could not search the project's Git history: "
+                      + log.stderr.decode("utf-8", "replace").strip()[:300])
     hits, commit = set(), None
     for line in log.stdout.splitlines():
         if line.startswith(b"@@piy-commit "):
             commit = line[len(b"@@piy-commit "):].decode("utf-8", "replace")
+        elif not line.startswith(b"+"):
+            continue  # only the save point that added a key counts, not the one that took it out
         for name, previous, patterns in secrets:
             if any(p in line for p in patterns):
                 hits.add((name, previous, "Git/GitHub history", f"commit {commit}"))
@@ -566,8 +575,8 @@ def cmd_check(project, clean=False):
             if any(p in data for p in patterns):
                 hits.append((name, previous, label, str(path)))
                 if clean:
-                    for p in patterns:
-                        data = data.replace(p, REMOVED.encode())
+                    for p, removed in patterns.items():
+                        data = data.replace(p, removed)
                     path.write_bytes(data)
     hits += search_git(project_dir, secrets)
 

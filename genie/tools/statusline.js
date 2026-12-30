@@ -43,13 +43,30 @@ function folderPart(d) {
   return `📂 ${ESC}]8;;${url}${ESC}\\${name}${ESC}]8;;${ESC}\\`;
 }
 
+// A downloaded folder can carry Git settings that start programs. These switch them off,
+// so looking at a folder never runs anything from it.
+const SAFE = ['--no-optional-locks', '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null'];
+
 function git(dir, args) {
-  return execFileSync('git', ['-C', dir, ...args], {
+  return execFileSync('git', [...SAFE, '-C', path.resolve(dir), ...args], {
     encoding: 'utf8',
+    cwd: __dirname, // Windows looks for git.exe in the current folder first: not in the project
+    env: { ...process.env, GIT_NO_LAZY_FETCH: '1', GIT_ALLOW_PROTOCOL: 'none' }, // never download
     stdio: ['ignore', 'pipe', 'ignore'],
     timeout: 2000,
     windowsHide: true,
   });
+}
+
+// Filters are programs Git runs on files. They can't be switched off one by one, so with a filter
+// set by the folder itself (not by the user's own Git settings) the changed files aren't counted.
+function hasOwnFilters(dir) {
+  try {
+    return git(dir, ['config', '--show-scope', '--name-only', '--get-regexp', '^filter\\.'])
+      .split('\n').some((l) => l.trim() && !/^(system|global)\t/.test(l));
+  } catch (e) {
+    return e.status !== 1; // 1 = no filters at all; anything else: can't tell, so be careful
+  }
 }
 
 // 🐙 branch with a green ✓ (all committed) or amber ●<changed files>; "no git" outside a repo
@@ -66,7 +83,8 @@ function gitPart(d) {
   try {
     let branch = git(dir, ['branch', '--show-current']).trim();
     if (!branch) branch = git(dir, ['rev-parse', '--short', 'HEAD']).trim(); // detached
-    const changed = git(dir, ['status', '--porcelain', '--untracked-files=all'])
+    if (hasOwnFilters(dir)) return `🐙 ${branch}`;
+    const changed = git(dir, ['status', '--porcelain', '--untracked-files=all', '--ignore-submodules=all'])
       .split('\n').filter((l) => l.trim()).length;
     const state = changed === 0 ? `${GREEN}✓${RESET}` : `${AMBER}●${changed}${RESET}`;
     return `🐙 ${branch} ${state}`;
