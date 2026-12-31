@@ -54,6 +54,13 @@ emails, keys, paths with a username, or the owner's own projects.
 - piy-save uploads only to a copy that GitHub says is private. For a public project like this one, the
   agent uploads by hand, after the user's yes (2026-12-30)
 
+- In Claude Code the welcome page is also a private, pinned artifact, titled "piy-genie START HERE". Its link
+  lives only in the student's own `piy-genie.json`, never here. The student's own copy (`my-...`) goes
+  first; a page they shared is refreshed only after their yes (2026-12-31)
+- Codex keeps the browser page. Its closest feature, Sites, makes a hosted website: made and managed in the
+  ChatGPT app or website and not in the terminal, counts toward plan use, and its docs describe no
+  pinning (learn.chatgpt.com/docs/sites, checked 2026-12-31)
+
 ## Tried, didn't work
 
 - Installing TypeScript and its checker as two separate mise tools: mise keeps each one apart, so the

@@ -91,6 +91,18 @@ class WelcomePage(unittest.TestCase):
         rules = (ROOT / "genie" / "rules.md").read_text(encoding="utf-8")
         self.assertIn("my-piy-genie-welcome-explained.html", rules)
 
+    def test_install_saves_and_pins_the_page(self):
+        text = " ".join((ROOT / "INSTALL.md").read_text(encoding="utf-8").split())
+        for needle in ("private artifact and pin it", "setup welcome-link", "ask them before you refresh it",
+                       "No artifact or pin tool, or it fails?", "Codex and others"):
+            self.assertIn(needle, text)
+        # The owner's own link never belongs in this public repo.
+        files = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z"], capture_output=True, check=True)
+        for name in files.stdout.decode().split("\0"):
+            if name and (ROOT / name).is_file():
+                found = re.findall(rb"claude\.ai/(?:[\w-]+/)*artifacts?/[\w-]+", (ROOT / name).read_bytes())
+                self.assertEqual([f for f in found if b"example" not in f], [], name)
+
     def test_storyboard_matches_page(self):
         self.assertEqual(cases_in_page()[:-1], cases_in_story()[:-1])
         self.assertEqual([c[0] for c in cases_in_page()], [c[0] for c in cases_in_story()])

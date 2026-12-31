@@ -51,7 +51,9 @@ write your own rules outside it, and they stay.
 - The welcome page (`explained/piy-genie-welcome-explained.html`) and its plan
   (`piy-genie-welcome-storyboard.md`) come from piy-lamp and are replaced on every update. When I
   ask to improve it, read the storyboard, copy the page to `explained/my-piy-genie-welcome-explained.html`
-  (if that copy doesn't exist yet), change only the copy, and open it in my browser.
+  (if that copy doesn't exist yet), change only the copy, and open it in my browser. In Claude Code,
+  also refresh the saved, pinned page (`welcome_link` in `piy-genie.json`) with it; if I shared
+  that page with others, ask me first.
 
 ## My projects
 

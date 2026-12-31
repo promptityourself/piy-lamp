@@ -69,6 +69,31 @@ class SetupTest(Home):
         data = json.loads((hub / "piy-genie.json").read_text(encoding="utf-8"))
         self.assertEqual((data["agent"], data["new"], data["continue"]), ("my-agent", "my-agent start", ""))
 
+    def test_welcome_link_is_remembered_and_own_copy_comes_first(self):
+        hub = self.home / "piy-projects" / "piy-genie"
+        link = "https://claude.ai/artifact/example123"
+        self.assertEqual(self.setup("welcome-link", link).returncode, 1)
+        self.assertFalse((hub / "piy-genie.json").exists(), "must not look installed")
+        self.setup("copy-from", str(ROOT))
+        self.setup("init", "claude")
+        self.assertIn("no link remembered yet", self.setup("welcome").stdout)
+        for bad in ("https://example.com/artifact/example123", link + "/../x", "example123"):
+            self.assertEqual(self.setup("welcome-link", bad).returncode, 1, bad)
+        self.assertEqual(self.setup("welcome-link", link).returncode, 0)
+        self.assertEqual(self.setup("welcome-link", "https://claude.ai/code/artifact/example-4").returncode, 0)
+        self.setup("welcome-link", link)
+        # An update keeps the link, and the user's own copy is the page to show.
+        self.setup("copy-from", str(ROOT))
+        self.setup("init", "claude")
+        out = self.setup("welcome").stdout
+        self.assertIn(link, out)
+        self.assertNotIn("my-piy-genie-welcome", out)
+        (hub / "explained" / "my-piy-genie-welcome-explained.html").write_text("mine", encoding="utf-8")
+        self.assertIn("my-piy-genie-welcome-explained.html", self.setup("welcome").stdout)
+        self.assertIn("stays in your Claude account: " + link, self.setup("uninstall").stdout)
+        self.setup("init", "codex")
+        self.assertNotIn("claude.ai", self.setup("welcome").stdout)
+
     def test_copy_refuses_changed_or_extra_files(self):
         fake = self.tmp / "lamp"
         shutil.copytree(ROOT, fake, ignore=shutil.ignore_patterns(".git", "__pycache__", "node_modules"))

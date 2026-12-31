@@ -43,6 +43,7 @@ start, delete the user and create it again.
 | C5 | GitHub | piy-genie, piy-sops, piy-aladin exist and are **private** | 2026-12-26: OK, all private |
 | C6 | Close the terminal, open a new one, type `piy-genie` | Agent starts in piy-genie, continuing the last conversation | 2026-12-26: OK (first start, nothing to continue yet) |
 | C7 | Time the whole install | Note it for the video (goal: under 20 minutes) | 2026-12-26: about 10 minutes, waiting included; mise, Python, Node.js new, Git and gh already there |
+| C8 | Look at the claude.ai sidebar after the install | "piy-genie START HERE" is pinned there and private; the page also opened in the browser | |
 
 ## D. piy-aladin test drive
 
@@ -65,6 +66,8 @@ start, delete the user and create it again.
 | E3 | Change piy-lamp (any file), wait, update | The change arrives; fingerprints match | |
 | E4 | Stop the install halfway (close the terminal), then paste the prompt again | Picks up where it stopped | |
 | E5 | Before installing, give the demo user their own status line in Claude settings | Install keeps it ("you already have your own") | |
+| E6 | Update when the welcome page is already saved and pinned | The same page is refreshed, no second one; the user's own copy (`my-...`) is used if there is one; a shared or public page is only refreshed after a yes | Owner's PC 2026-12-31: found the pinned page by its title and remembered it, no second one. The page is public and already had the same content, so nothing was sent: making a new page and refreshing one are not tested yet |
+| E7 | Install where Claude Code has no artifact tools | One plain line about it, the page is open in the browser, the install goes on | |
 
 ## F. Things going wrong
 
@@ -119,7 +122,7 @@ The automatic tests cover all of these with a stand-in for GitHub. Try them once
 | # | Do | Expected | Result |
 |---|---|---|---|
 | G1 | Ubuntu inside Windows (WSL), Claude Code | Same as C and D; popups through zenity; tabs through Windows Terminal | |
-| G2 | Codex on Windows | Rules in Codex's rules file; extras shown as SKIPPED; aladin's Claude-only checks skipped | |
+| G2 | Codex on Windows | Rules in Codex's rules file; extras shown as SKIPPED; welcome page in the browser only, and Codex says so; aladin's Claude-only checks skipped | |
 | G3 | Mac | Not testable yet: say so in the video | |
 
 ## R. Rehearsal on the owner's computer (throwaway folder, 2026-12-26)

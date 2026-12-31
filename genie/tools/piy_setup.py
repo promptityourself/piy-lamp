@@ -14,6 +14,7 @@ The agent following INSTALL.md runs these. Every command is safe to run again.
   python piy_setup.py claude-extras              status line and skills for Claude Code
   python piy_setup.py check                      the final checklist (exit code 0 = all core pieces fine)
   python piy_setup.py welcome                    open the welcome page in the browser
+  python piy_setup.py welcome-link <link>        remember where Claude Code saved it on claude.ai
   python piy_setup.py log "<what was done>"      add a line to piy-genie's install log
   python piy_setup.py uninstall                  take out what piy-lamp added (keeps projects and keys)
 
@@ -611,16 +612,39 @@ def cmd_check():
 # ---------- welcome ----------
 
 WELCOME = HUB / "explained" / "piy-genie-welcome-explained.html"
+MY_WELCOME = WELCOME.with_name("my-" + WELCOME.name)  # the user's own improved copy
+SAVED_PAGE = re.compile(r"https://claude\.ai/(?:[\w-]+/)*artifacts?/[\w-]+")
 
 
 def cmd_welcome():
-    if not WELCOME.exists():
+    page = MY_WELCOME if MY_WELCOME.exists() else WELCOME
+    if not page.exists():
         say("The welcome page is missing: copy piy-lamp's files again.")
         return 1
     if not SANDBOX:
         import webbrowser
-        webbrowser.open(WELCOME.resolve().as_uri())
-    say(f"Opened the welcome page in the browser: {WELCOME}")
+        webbrowser.open(page.resolve().as_uri())
+    say(f"Opened the welcome page in the browser: {page}")
+    data = load_settings()
+    if data.get("agent") == "claude":
+        say(f"Saved on claude.ai: {data.get('welcome_link') or 'no link remembered yet'}")
+    return 0
+
+
+def cmd_welcome_link(link):
+    """Remembers the saved page, so an update refreshes it instead of making a second one."""
+    if not SAVED_PAGE.fullmatch(link):
+        say("That isn't the link of a page saved on claude.ai. Nothing was changed.")
+        return 1
+    data = load_settings()
+    if not data:
+        say("piy-genie isn't set up yet: run init first. Nothing was changed.")
+        return 1
+    if data.get("welcome_link") != link:
+        data["welcome_link"] = link
+        save_settings(data)
+        log(f"Welcome page saved on claude.ai: {link}")
+    say("Remembered: the next update refreshes this same page.")
     return 0
 
 
@@ -653,8 +677,9 @@ def cmd_plan(agent=None):
     if agent == "claude":
         say("- Claude Code: status line, auto mode (a safety checker approves harmless actions and "
             "stops risky ones), code checkers, design helper, security check")
+        say("- Save your welcome page as a private page in your Claude account, pinned in the sidebar")
     say("- Test everything with a small demo project, piy-aladin, in a new tab")
-    say("Nothing is sent anywhere except your private GitHub copies. Every change goes into "
+    say("Nothing else is sent anywhere, except your private GitHub copies. Every change goes into "
         f"{LOG.name} in your home base.")
     return 0
 
@@ -768,6 +793,8 @@ def uninstall():
     say("\nKept on purpose: your projects (all of piy-projects, including your key safe and its keys),\n"
         "their private GitHub copies, your master key, and the tools mise installed.\n"
         "Claude Code's plugins stay installed too (remove them in Claude Code if you want).")
+    if s.get("welcome_link"):
+        say(f"Your welcome page stays in your Claude account: {s['welcome_link']}")
     return 0
 
 
@@ -801,6 +828,7 @@ def main(argv):
         ("claude-extras", 1): lambda: cmd_claude_extras(),
         ("check", 1): lambda: cmd_check(),
         ("welcome", 1): lambda: cmd_welcome(),
+        ("welcome-link", 2): lambda: cmd_welcome_link(argv[1]),
     }
     job = jobs.get((argv[0] if argv else "", len(argv)))
     if not job:

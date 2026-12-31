@@ -7,6 +7,9 @@
 - The eight security findings of 2026-12-30 (tab opener, save helper, status line) are fixed, each with a
   test (tests/test_security_fixes.py). A computer without the old master key now gets a new one, and
   the user saves fresh API keys. Published on 2026-12-30, and in use on the owner's PC.
+- In Claude Code the install now also saves the welcome page as a private page and pins it (2026-12-31). Saved on
+  this computer only: publish it (push) after the user's yes. Making a new page and refreshing one are still
+  untested (C8, E6 in tests/TESTCASES.md).
 - Nothing else is known to be broken. The first two checks below come before showing it to students.
 
 ## What's next
